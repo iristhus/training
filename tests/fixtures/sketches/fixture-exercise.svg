@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 210" role="img" aria-label="Testschets: vak met hoedjes en kinderen met een bal">
+  <rect class="paper" x="0" y="0" width="332" height="210"/>
+  <rect class="field field-line" x="40" y="10" width="252" height="180"/>
+  <path class="cone" d="M40,4 l6,11 h-12z"/>
+  <path class="cone" d="M292,4 l6,11 h-12z"/>
+  <circle class="child" cx="120" cy="100" r="9"/>
+  <circle class="ball" cx="134" cy="106" r="5"/>
+  <path class="run" d="M130,120 q20,20 40,0"/>
+  <text class="label" x="166" y="206" text-anchor="middle">testschets</text>
+</svg>

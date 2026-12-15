@@ -1,0 +1,54 @@
+# Publication workflow (C7, architectuur §2.3 and §4.4). Uses no secrets; only the permissions
+# GitHub Actions offers for Pages. Every push is a publication, so every push needs the client's
+# approval first (B80, B95).
+# Step 9 (B115, B136): the approved catalog is in catalog/, so the app is built and published,
+# with the spike page next to it as /training/spike/. The e2e tests run on fixture builds and on
+# the production build of the real catalog.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run check:catalog -- --mode=production
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # Builds the fixture catalogs itself and uses dist/ (playwright.config.ts); vite preview with CSP.
+      - run: npm run test:e2e
+      - run: mkdir -p dist/spike && cp spike/index.html spike/spike.js spike/spike.css spike/payload.json dist/spike/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

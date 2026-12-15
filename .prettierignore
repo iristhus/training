@@ -1,0 +1,8 @@
+dist
+dist-fixture
+coverage
+playwright-report
+test-results
+tests/fixtures/*.json
+spike/payload.json
+package-lock.json

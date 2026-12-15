@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 214" role="img" aria-label="Testschets partij: veld met twee doeltjes en twee teams">
+  <rect class="paper" x="0" y="0" width="332" height="214"/>
+  <rect class="field field-line" x="16" y="22" width="300" height="150"/>
+  <rect class="goal" x="6" y="82" width="10" height="30"/>
+  <rect class="goal" x="316" y="82" width="10" height="30"/>
+  <circle class="team-a" cx="110" cy="62" r="11"/>
+  <text class="label-inverse" x="110" y="66" text-anchor="middle">A</text>
+  <rect class="team-b" x="230" y="112" width="22" height="22"/>
+  <text class="label-inverse" x="241" y="127" text-anchor="middle">B</text>
+</svg>

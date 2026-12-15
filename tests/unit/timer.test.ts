@@ -1,0 +1,217 @@
+// Step 4: timer state() with a fake clock (architectuur §5.3; B47, B57, B75, B100, K10, K13).
+import { describe, expect, it } from 'vitest';
+import {
+  advance,
+  changeCount,
+  liveEnd,
+  LIVE_END_MS,
+  isOver,
+  next,
+  pause,
+  resume,
+  start,
+  state,
+  undo,
+  UNDO_MS,
+} from '../../src/core/timer/timer';
+import type { ActiveSession } from '../../src/core/model/types';
+import { training, withDuration } from './helpers';
+
+const T0 = Date.UTC(2026, 11, 15, 17, 0, 0); // a fixed moment; the core itself never reads the clock
+const s = (sec: number) => sec * 1000;
+const min = (m: number) => s(m * 60);
+const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel'], 6);
+const begin = (t = base) => start(t, [], 6, T0);
+
+describe('counting down', () => {
+  it('starts in block 1 with 10:00', () => {
+    expect(state(begin(), T0)).toMatchObject({
+      index: 0,
+      key: 'block1',
+      nextKey: 'changeover1',
+      remainingMs: min(10),
+      paused: false,
+      finished: false,
+    });
+  });
+  it('counts down per second', () => {
+    expect(state(begin(), T0 + s(1)).remainingMs).toBe(min(10) - s(1));
+    expect(state(begin(), T0 + min(7) + s(18)).remainingMs).toBe(min(2) + s(42));
+  });
+  it('total remaining at the start is 60:00', () => {
+    expect(state(begin(), T0).totalRemainingMs).toBe(min(60));
+  });
+});
+
+describe('automatically on (B47), also over several segments at once', () => {
+  it('at 10:00 to the changeover, with the ended segment', () => {
+    const a = advance(begin(), T0 + min(10));
+    expect(a.ended).toEqual(['block1']);
+    expect(state(a.active, T0 + min(10))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+  });
+  it('catch up after being away: 3 segments passed, correct stand', () => {
+    const now = T0 + min(10) + min(2) + min(10) + s(30); // into the drink break
+    const a = advance(begin(), now);
+    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
+    expect(state(begin(), now)).toMatchObject({ key: 'drinkBreak', remainingMs: min(5) - s(30) });
+  });
+  it('advance without a change returns the same object', () => {
+    const a = begin();
+    expect(advance(a, T0 + s(5)).active).toBe(a);
+  });
+});
+
+describe('pause over a boundary', () => {
+  it('pausing freezes the stand; resuming moves the start by the pause', () => {
+    const p = pause(begin(), T0 + min(9) + s(50)); // 10 s left in block 1
+    expect(state(p, T0 + min(30))).toMatchObject({ key: 'block1', remainingMs: s(10), paused: true });
+    const r = resume(p, T0 + min(30));
+    expect(state(r, T0 + min(30) + s(9))).toMatchObject({ key: 'block1', remainingMs: s(1) });
+    expect(state(r, T0 + min(30) + s(10))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+  });
+  it('pausing twice or resuming while running changes nothing', () => {
+    const p = pause(begin(), T0 + s(5));
+    expect(pause(p, T0 + s(9))).toBe(p);
+    const a = begin();
+    expect(resume(a, T0 + s(9))).toBe(a);
+  });
+  it('§5.3 case 5: a pause makes the training longer than 60 min (no W1 by design)', () => {
+    const r = resume(pause(begin(), T0 + min(1)), T0 + min(6));
+    expect(state(r, T0 + min(64)).finished).toBe(false);
+    expect(state(r, T0 + min(65)).finished).toBe(true);
+  });
+});
+
+describe('"Volgende" and undo within 5 s (K10, K13)', () => {
+  it('skips the rest, counts a skipped segment', () => {
+    const { active } = next(begin(), T0 + min(3));
+    expect(state(active, T0 + min(3))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+    expect(active.skipped).toBe(1);
+  });
+  it('undo within 5 s restores the previous stand, as if not pressed', () => {
+    const { undo: u } = next(begin(), T0 + min(3));
+    const back = undo(u, T0 + min(3) + UNDO_MS)!;
+    expect(back.skipped).toBe(0);
+    expect(state(back, T0 + min(3) + UNDO_MS)).toMatchObject({ key: 'block1', remainingMs: min(7) - UNDO_MS });
+  });
+  it('undo after 5 s is no longer possible', () => {
+    const { undo: u } = next(begin(), T0);
+    expect(undo(u, T0 + UNDO_MS + 1)).toBeNull();
+  });
+  it('a paused timer stays paused in the next segment', () => {
+    const { active } = next(pause(begin(), T0 + min(1)), T0 + min(2));
+    expect(state(active, T0 + min(9))).toMatchObject({ key: 'changeover1', remainingMs: min(2), paused: true });
+  });
+  it('"Volgende" on the closing ends the training; again does nothing', () => {
+    let a: ActiveSession = begin();
+    for (let i = 0; i < 9; i++) a = next(a, T0 + s(i)).active;
+    expect(state(a, T0 + s(9)).finished).toBe(true);
+    expect(a.skipped).toBe(9);
+    expect(next(a, T0 + s(10)).active.skipped).toBe(9);
+  });
+});
+
+describe('the match: one block of 15:00, no event after 7:30 (B75, AC-04, AC-33)', () => {
+  const matchStart = T0 + min(10 + 2 + 10 + 5 + 2 + 10 + 2);
+  it('15:00 at the start of the match', () => {
+    expect(state(begin(), matchStart)).toMatchObject({
+      key: 'match',
+      durationMs: min(15),
+      remainingMs: min(15),
+      nextKey: 'closing',
+    });
+  });
+  it('nothing ends between the start and 15:00, also not at 7:30', () => {
+    const atStart = advance(begin(), matchStart).active;
+    for (const t of [s(1), min(7) + s(29), min(7) + s(30), min(7) + s(31), min(15) - 1]) {
+      expect(advance(atStart, matchStart + t).ended).toEqual([]);
+    }
+    expect(advance(atStart, matchStart + min(15)).ended).toEqual(['match']);
+  });
+});
+
+describe('a segment of 0 min (B100 case 6): skipped silently', () => {
+  it('a drink break of 0 is skipped, without being reported as ended', () => {
+    const t = withDuration(base, 'drinkBreak', 0);
+    const a = advance(start(t, [], 6, T0), T0 + min(22));
+    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
+    expect(state(a.active, T0 + min(22))).toMatchObject({ key: 'changeover2', remainingMs: min(2) });
+  });
+  it('"daarna" skips a segment of 0 min', () => {
+    const t = withDuration(base, 'drinkBreak', 0);
+    expect(state(start(t, [], 6, T0), T0 + min(13))).toMatchObject({ key: 'block2', nextKey: 'changeover2' });
+  });
+  it('"Volgende" skips a segment of 0 min too', () => {
+    const t = withDuration(base, 'changeover1', 0);
+    expect(state(next(start(t, [], 6, T0), T0).active, T0).key).toBe('block2');
+  });
+  it('a first segment of 0 min is skipped at the start', () => {
+    const t = withDuration(base, 'block1', 0);
+    expect(state(start(t, [], 6, T0), T0).key).toBe('changeover1');
+    expect(advance(start(t, [], 6, T0), T0).ended).toEqual([]);
+  });
+});
+
+describe('end of the training (case 4) and old stands (case 2)', () => {
+  it('the end of the closing is reported as ended (signal, B44)', () => {
+    const a = advance(begin(), T0 + min(60));
+    expect(a.ended.at(-1)).toBe('closing');
+    expect(state(a.active, T0 + min(60))).toMatchObject({ finished: true, key: null, remainingMs: 0 });
+  });
+  it('just before the end it is not over', () => {
+    expect(isOver(begin(), T0 + min(60) - 1)).toBe(false);
+    expect(isOver(begin(), T0 + min(60))).toBe(true);
+  });
+  it('a stand that is days old and running is over (B100 case 2: no S12)', () => {
+    expect(isOver(begin(), T0 + 3 * 24 * 3600 * 1000)).toBe(true);
+  });
+  it('a stand that is days old but paused is, by the clock, not over', () => {
+    const p = pause(begin(), T0 + min(5));
+    expect(isOver(p, T0 + 3 * 24 * 3600 * 1000)).toBe(false);
+    expect(pause(advance(begin(), T0 + min(61)).active, T0 + min(61)).currentIndex).toBe(9);
+  });
+});
+
+describe('changeCount (B83, B93)', () => {
+  it('changes only countToday; the snapshot keeps the original number', () => {
+    const a = changeCount(begin(), 7);
+    expect(a.countToday).toBe(7);
+    expect(a.snapshot.childCount).toBe(6);
+  });
+  it('start makes a copy: changing the training afterwards does not change the run', () => {
+    const t = structuredClone(base);
+    const a = start(t, [], 6, T0);
+    t.segments.block1.durationSeconds = 60;
+    expect(a.snapshot.segments.block1.durationSeconds).toBe(600);
+  });
+});
+
+describe('live end versus catch-up (B44, B63, B100)', () => {
+  it('a segment that ended just now is live → signal', () => {
+    const now = T0 + min(10) + 250;
+    const a = advance(begin(), now);
+    expect(a.endedAt).toEqual([T0 + min(10)]);
+    expect(liveEnd(a, now)).toBe('block1');
+  });
+  it('exactly at the window boundary still live; one ms later not', () => {
+    expect(liveEnd(advance(begin(), T0 + min(10) + LIVE_END_MS), T0 + min(10) + LIVE_END_MS)).toBe('block1');
+    expect(liveEnd(advance(begin(), T0 + min(10) + LIVE_END_MS + 1), T0 + min(10) + LIVE_END_MS + 1)).toBeNull();
+  });
+  it('catch-up after being hidden: only the last end could be live, older ends never', () => {
+    const now = T0 + min(22) + 500; // block1, changeover1 and block2 ended; block2 just now
+    const a = advance(begin(), now);
+    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
+    expect(liveEnd(a, now)).toBe('block2');
+    const later = T0 + min(23);
+    expect(liveEnd(advance(begin(), later), later)).toBeNull();
+  });
+  it('nothing ended → null', () => {
+    expect(liveEnd(advance(begin(), T0 + s(5)), T0 + s(5))).toBeNull();
+  });
+  it('the training ended while hidden → not live (B100: close silently)', () => {
+    const now = T0 + min(70);
+    const a = advance(begin(), now);
+    expect(state(a.active, now).finished).toBe(true);
+    expect(liveEnd(a, now)).toBeNull();
+  });
+});

@@ -1,0 +1,246 @@
+{
+  "version": "fixture-count-low-1",
+  "exercises": [
+    {
+      "id": "fx-alfa",
+      "name": "Testvorm Alfa",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/9990001",
+      "ageCategory": "O7 (fixture)",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Testzin een.",
+        "Testzin twee."
+      ],
+      "sketch": "sketches/fixture-exercise.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "fixture",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "approved": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "active": true
+    },
+    {
+      "id": "fx-bravo",
+      "name": "Testvorm Bravo (zonder veldmaat)",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/9990002",
+      "ageCategory": "O7 (fixture)",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": null,
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Testzin een.",
+        "Testzin twee."
+      ],
+      "sketch": "sketches/fixture-exercise.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "fixture",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "approved": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "active": true
+    },
+    {
+      "id": "fx-charlie",
+      "name": "Testvorm Charlie (twee maten)",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/9990003",
+      "ageCategory": "O7 (fixture)",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 15
+        },
+        {
+          "length": 20,
+          "width": 12
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Testzin een.",
+        "Testzin twee."
+      ],
+      "sketch": "sketches/fixture-exercise.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "fixture",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "approved": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "active": true
+    }
+  ],
+  "match": {
+    "id": "fx-match",
+    "name": "Testpartij",
+    "kind": "match",
+    "sourceUrl": "https://rinus.knvb.nl/exercise/id/9990999",
+    "ageCategory": "O7 (fixture)",
+    "playersMin": 4,
+    "playersMax": 8,
+    "equipment": [
+      {
+        "kind": "ball",
+        "count": 4
+      },
+      {
+        "kind": "miniGoal",
+        "count": 2
+      },
+      {
+        "kind": "bib",
+        "count": 6
+      },
+      {
+        "kind": "cone",
+        "count": 10
+      }
+    ],
+    "sourceDurationSeconds": 600,
+    "explanation": [
+      "Twee teams spelen op twee doeltjes.",
+      "De trainer speelt niet mee."
+    ],
+    "sketch": "sketches/fixture-match.svg",
+    "sourceOpenedOn": "2026-12-15",
+    "checked": {
+      "by": "fixture",
+      "on": "2026-12-15",
+      "b15_2": true,
+      "b15_4": true
+    },
+    "reviewed": {
+      "by": "fixture",
+      "on": "2026-12-15"
+    },
+    "approved": {
+      "by": "fixture",
+      "on": "2026-12-15"
+    },
+    "active": true,
+    "setups": [
+      {
+        "childCount": 4,
+        "teamA": 2,
+        "teamB": 2,
+        "field": {
+          "length": 20,
+          "width": 10
+        },
+        "swapTip": false
+      },
+      {
+        "childCount": 5,
+        "teamA": 3,
+        "teamB": 2,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": true
+      },
+      {
+        "childCount": 6,
+        "teamA": 3,
+        "teamB": 3,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": false
+      },
+      {
+        "childCount": 7,
+        "teamA": 4,
+        "teamB": 3,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": true
+      },
+      {
+        "childCount": 8,
+        "teamA": 4,
+        "teamB": 4,
+        "field": {
+          "length": 40,
+          "width": 20
+        },
+        "swapTip": false
+      }
+    ]
+  }
+}

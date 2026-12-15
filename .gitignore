@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-fixture/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.env*
+pages/
+_*.tmp.mjs
