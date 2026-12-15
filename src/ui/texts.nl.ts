@@ -26,8 +26,6 @@ export function findingSummary(f: Finding): string {
   switch (f.code) {
     case 'W3':
       return `Partij: ${mmss(f.durationSeconds)} min (eis: partij ≥ 15 min)`;
-    case 'W4':
-      return `${segmentLabel(f.segment)}: ${mmss(f.durationSeconds)} min (eis: blok ≤ 10 min)`;
     case 'W5':
       return `${segmentLabel(f.segment)}: voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
     case 'W7':
@@ -44,8 +42,6 @@ export function findingAtSegment(f: Finding): string {
   switch (f.code) {
     case 'W3':
       return 'Korter dan 15 min (eis: partij ≥ 15 min)';
-    case 'W4':
-      return 'Meer dan 10 min (eis: blok ≤ 10 min)';
     case 'W5':
       return `Voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
     case 'W7':

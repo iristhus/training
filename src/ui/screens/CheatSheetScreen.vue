@@ -38,7 +38,7 @@ const exercise = computed<BundledExercise | null>(() => (key.value && isBlock.va
 const match = computed(() => matchOf());
 const setup = computed(() => setupToday());
 
-/** W4, W5, W7 on the cheat sheet (S9; S10 for the match, S4 note), at today's number (B83). */
+/** W5, W7 on the cheat sheet (no W4 since W-05, B172) (S9; S10 for the match, S4 note), at today's number (B83). */
 const blockWarnings = computed(() => {
   const a = run.active;
   const m = match.value;

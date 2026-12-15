@@ -4,8 +4,8 @@ import type { ChildCount, Exercise, FieldSize, Training } from './types';
 /** Standard room, first time and for the catalog count (FR-16, B21; B93). */
 export const DEFAULT_ROOM: FieldSize = { length: 34, width: 25 };
 
-/** Upper limit of an exercise block (B15-1); not for the match (B162). */
-export const BLOCK_MAX_SECONDS = 10 * 60;
+// W-05 (B172): there is no upper limit for an exercise block any more (W4 and BLOCK_MAX_SECONDS removed);
+// the default stays 10 min (BLOCK_SECONDS) and the stepper stops at 60:00 (B126).
 /** Steppers change a duration per minute (B54, K02); since W-04 also the match (B161). */
 export const STEP_SECONDS = 60;
 

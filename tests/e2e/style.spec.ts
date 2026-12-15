@@ -311,7 +311,7 @@ test('B43, B157 at 360 x 655: S7 and S9 for every exercise at 4 and 8 children, 
       await check(`S9 ${id} at ${count}`);
     }
   }
-  // §8.3: a small room (W5 + W7) and an 11 min block (W5 + W7 + W4) on the sheet of the longest name
+  // §8.3: a small room (W5 + W7) and an 11 min block (since W-05 without W4) on the sheet of the longest name
   for (const [label, opts] of [
     ['small room', { room: { length: 10, width: 10 } }],
     ['small room, 11 min', { room: { length: 10, width: 10 }, block1Seconds: 660 }],

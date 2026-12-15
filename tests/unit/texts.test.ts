@@ -14,16 +14,14 @@ describe('S4-T1 example A (5 children, ontwerp v6: W3 instead of W1; the warning
   t = withDuration(t, 'match', 720);
   const w = warnings(check(t, DEFAULT_ROOM, 5, cat));
   it('summary lines are word for word as in S4', () => {
-    expect(findingsHeader(w.length)).toBe('3 afwijkingen.');
+    expect(findingsHeader(w.length)).toBe('2 afwijkingen.'); // block 2 at 12:00: no message (W-05, B172)
     expect(w.map(findingSummary)).toEqual([
-      'Blok 2: 12:00 min (eis: blok ≤ 10 min)',
       'Blok 3: voor 6–8 kinderen, je hebt er 5',
       'Partij: 12:00 min (eis: partij ≥ 15 min)',
     ]);
   });
   it('lines at the segment are word for word as in S4', () => {
     expect(w.map(findingAtSegment)).toEqual([
-      'Meer dan 10 min (eis: blok ≤ 10 min)',
       'Voor 6–8 kinderen, je hebt er 5',
       'Korter dan 15 min (eis: partij ≥ 15 min)',
     ]);
@@ -100,5 +98,12 @@ describe('W-04 texts (ontwerp v6, B159)', () => {
     const all = JSON.stringify([T, X], (_, v: unknown) => (typeof v === 'function' ? String(v) : v));
     expect(all).not.toMatch(/voorstel/i);
     expect(all).not.toMatch(/afsluiting/i); // AC-57
+  });
+});
+
+describe('W-05 (B172): the 10-minute message is gone from every text', () => {
+  it('no "blok ≤ 10" and no "Meer dan 10 min" in T or X', () => {
+    const all = JSON.stringify([T, X], (_, v: unknown) => (typeof v === 'function' ? String(v) : v));
+    expect(all).not.toMatch(/blok ≤ 10|Meer dan 10 min/);
   });
 });

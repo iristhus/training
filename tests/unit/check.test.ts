@@ -1,4 +1,4 @@
-// Check W3, W4, W5, W7 and info (FR-13, FR-14, FR-08, B52), since W-04 (B160–B162): W1 lapsed, W3 back.
+// Check W3, W5, W7 and info (FR-13, FR-14, FR-08, B52). W-04 (B160–B162): W1 lapsed, W3 back; W-05 (B172): W4 lapsed.
 // Per code a positive case, a negative case and the boundary value (bouwplan step 2).
 import { describe, expect, it } from 'vitest';
 import {
@@ -48,7 +48,7 @@ describe('W3 (H3, B162, AC-56): the match shorter than 15:00', () => {
   it('back to 15:00 removes W3', () => {
     expect(codes(withDuration(withDuration(base, 'match', 840), 'match', 900))).toEqual([]);
   });
-  it('20:00 gives no W3 and no W4: W4 is for exercise blocks only (AC-17, AC-56)', () => {
+  it('20:00 gives no W3 (AC-56)', () => {
     expect(codes(withDuration(base, 'match', 1200))).toEqual([]);
   });
   it('also at 1 block (only the match)', () => {
@@ -56,14 +56,11 @@ describe('W3 (H3, B162, AC-56): the match shorter than 15:00', () => {
   });
 });
 
-describe('W4 (B15-1, AC-17): block longer than 10:00', () => {
-  it('10:00 gives no W4', () => expect(codes()).not.toContain('W4'));
-  it('11:00 gives W4 with block and duration', () => {
-    const f = check(withDuration(base, 'block2', 660), room, 6, cat);
-    expect(f).toContainEqual({ level: 'warning', code: 'W4', segment: 'block2', durationSeconds: 660 });
-  });
-  it.each(['block1', 'block3', 'block4'] as const)('also for %s', (k) => {
-    expect(codes(withDuration(base, k, 660))).toContain('W4');
+describe('W4 lapsed (W-05, B172): an exercise block may be longer than 10:00, without a message', () => {
+  it.each(['block1', 'block2', 'block3', 'block4'] as const)('%s at 11:00 and at 60:00 gives no warning', (k) => {
+    expect(codes(withDuration(base, k, 660))).toEqual([]);
+    expect(codes(withDuration(base, k, 3600))).toEqual([]);
+    expect(check(withDuration(base, k, 3600), room, 6, cat).map((f) => f.code)).not.toContain('W4');
   });
 });
 
@@ -181,14 +178,13 @@ describe('info (R04): not a warning, not counted for AC-19', () => {
   });
 });
 
-describe('S4 example A (ontwerp v6): 5 children, W4 at block 2, W5 at block 3, W3 at the match', () => {
-  it('gives exactly these three warnings in the S4 order: the blocks, then the match', () => {
+describe('S4 example A (ontwerp v6, W-05): 5 children, W5 at block 3, W3 at the match; block 2 at 12:00 gives none', () => {
+  it('gives exactly these two warnings in the S4 order: the blocks, then the match', () => {
     let t = withExercise(base, 'block3', 'fx-delta');
     t = withDuration(t, 'block2', 720);
     t = withDuration(t, 'match', 720);
     const w = warnings(check(t, room, 5, cat));
     expect(w.map((f) => [f.code, f.segment])).toEqual([
-      ['W4', 'block2'],
       ['W5', 'block3'],
       ['W3', 'match'],
     ]);

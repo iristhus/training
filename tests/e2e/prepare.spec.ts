@@ -63,7 +63,7 @@ test('AC-20: only 4–8 can be chosen', async ({ page }) => {
   await expect(chips).toHaveText(['4', '5', '6', '7', '8']);
 });
 
-test('AC-01, AC-17 (B160): a changed duration changes the total without a warning; W4 appears and disappears', async ({
+test('AC-01, AC-17 (B160, B172): a changed duration changes the total without a warning; a long block gives none either', async ({
   page,
 }) => {
   const done = watchConsole(page);
@@ -81,12 +81,12 @@ test('AC-01, AC-17 (B160): a changed duration changes the total without a warnin
   await expect(total).toContainText('45:00');
   await expect(page.getByRole('button', { name: 'Herstel standaardverdeling' })).toHaveCount(0);
 
-  // W4 (AC-17)
-  await row(page, 'block2').getByRole('button', { name: '1 minuut langer' }).click();
-  await expect(summary(page)).toContainText('Blok 2: 11:00 min (eis: blok ≤ 10 min)');
-  await expect(row(page, 'block2')).toContainText('Meer dan 10 min (eis: blok ≤ 10 min)');
-  await row(page, 'block2').getByRole('button', { name: '1 minuut korter' }).click();
-  await expect(row(page, 'block2')).not.toContainText('Meer dan 10 min');
+  // W-05 (B172): W4 is gone; a block of more than 10 min gives no message, the stepper still stops at 60:00
+  for (let i = 0; i < 5; i++) await row(page, 'block2').getByRole('button', { name: '1 minuut langer' }).click();
+  await expect(row(page, 'block2')).toContainText('15:00');
+  await expect(summary(page)).toHaveCount(0);
+  await expect(row(page, 'block2')).not.toContainText(/Meer dan 10 min|blok ≤ 10/);
+  await expect(row(page, 'block2').locator('.stepper-value')).not.toHaveClass(/warn-text/);
   await expectNoCspViolations(page);
   done();
 });
@@ -186,7 +186,7 @@ test('AC-56 (B161, B162): the match duration per minute; under 15 min W3; 20 min
   await expect(summary(page)).toHaveCount(0);
   for (let i = 0; i < 5; i++) await match.getByRole('button', { name: '1 minuut langer' }).click();
   await expect(match).toContainText('20:00');
-  await expect(summary(page)).toHaveCount(0); // no W3 and no W4 (W4 is for exercise blocks only)
+  await expect(summary(page)).toHaveCount(0); // no W3
   await expect(page.getByTestId('total')).toContainText('50:00'); // 5 min higher
   await expect(page.locator('[data-segment]').last()).toHaveAttribute('data-segment', 'match'); // AC-55
 });

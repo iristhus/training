@@ -167,7 +167,6 @@ function renew() {
             <div class="seg-controls">
               <DurationStepper
                 :seconds="block(k)!.durationSeconds"
-                :warn="segWarnings(k).some((f) => f.code === 'W4')"
                 :label="segmentLabel(k)"
                 @change="setDuration(k, $event)"
               />
