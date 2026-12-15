@@ -1,18 +1,21 @@
 // Step 5: storage layer with a fake localStorage (architectuur §2.2, §3.3, §7.1).
 import { describe, expect, it } from 'vitest';
 import { AppStore, DEFAULT_SETTINGS, KEYS, MemoryKeyValue, type KeyValue } from '../../src/store/storage';
-import { start } from '../../src/core/timer/timer';
-import { training } from './helpers';
+import { isOver, start } from '../../src/core/timer/timer';
+import { totalSeconds } from '../../src/core/model/rules';
+import type { ActiveSessionV2 } from '../../src/core/model/migrate';
+import { training, trainingV2 } from './helpers';
 
 const t = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india'], 6);
 
 describe('keys with the prefix o7:/training/ (B84, R18)', () => {
-  it('four keys (B120)', () => {
+  it('five keys (B120, B167)', () => {
     expect(Object.values(KEYS)).toEqual([
       'o7:/training/:settings',
       'o7:/training/:lastTraining',
       'o7:/training/:active',
       'o7:/training/:countToday',
+      'o7:/training/:blockCount',
     ]);
   });
 });
@@ -59,12 +62,16 @@ describe('unreadable or unknown documents: defaults, and the document is thrown 
     expect(new AppStore(kv).loadSettings()).toEqual(DEFAULT_SETTINGS);
     expect(kv.getItem(KEYS.settings)).toBeNull();
   });
-  it('a training with a different match duration is not accepted (B75)', () => {
+  it('a training with a different match duration is accepted (B161: adjustable)', () => {
     const kv = new MemoryKeyValue();
-    kv.setItem(
-      KEYS.lastTraining,
-      JSON.stringify({ ...t, segments: { ...t.segments, match: { durationSeconds: 600 } } }),
-    );
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...t, match: { durationSeconds: 600 } }));
+    expect(new AppStore(kv).loadLastTraining()?.match.durationSeconds).toBe(600);
+  });
+  it('a training with more than 5 exercise blocks or without a match is not accepted', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...t, blocks: [...t.blocks, ...t.blocks] }));
+    expect(new AppStore(kv).loadLastTraining()).toBeNull();
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...t, match: undefined }));
     expect(new AppStore(kv).loadLastTraining()).toBeNull();
   });
   it('a training with a count outside 4–8 is not accepted (FR-05)', () => {
@@ -74,8 +81,8 @@ describe('unreadable or unknown documents: defaults, and the document is thrown 
   });
   it('a training without an exercise id is not accepted', () => {
     const kv = new MemoryKeyValue();
-    const broken = structuredClone(t) as unknown as { segments: { block2: { exerciseId?: string } } };
-    delete broken.segments.block2.exerciseId;
+    const broken = structuredClone(t) as unknown as { blocks: { exerciseId?: string }[] };
+    delete broken.blocks[1].exerciseId;
     kv.setItem(KEYS.lastTraining, JSON.stringify(broken));
     expect(new AppStore(kv).loadLastTraining()).toBeNull();
   });
@@ -196,5 +203,85 @@ describe('W-02 (B139): stored data of schemaVersion 1 (9 segments) is discarded,
     expect(new AppStore(kv).loadLastTraining()).toBeNull();
     kv.setItem(KEYS.lastTraining, JSON.stringify({ ...v1Training, schemaVersion: 2 }));
     expect(new AppStore(kv).loadLastTraining()).toBeNull();
+  });
+});
+
+describe('AC-58, B159, B163: schema 2 (before W-04) is converted without loss, and written back', () => {
+  const v2 = (() => {
+    const x = trainingV2(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india'], 7);
+    x.segments.block2 = { exerciseId: 'fx-echo', durationSeconds: 720 }; // replaced and changed
+    return x;
+  })();
+  it('the last training: same 4 exercise blocks in order, same durations, the match last; no closing', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.lastTraining, JSON.stringify(v2));
+    const t3 = new AppStore(kv).loadLastTraining()!;
+    expect(t3).toEqual({
+      schemaVersion: 3,
+      childCount: 7,
+      createdAt: v2.createdAt,
+      blocks: [
+        { exerciseId: 'fx-alfa', durationSeconds: 600 },
+        { exerciseId: 'fx-echo', durationSeconds: 720 },
+        { exerciseId: 'fx-hotel', durationSeconds: 600 },
+        { exerciseId: 'fx-india', durationSeconds: 600 },
+      ],
+      match: { durationSeconds: 900 },
+    });
+    expect(totalSeconds(t3)).toBe(600 + 720 + 600 + 600 + 900); // the sum of the 5 blocks
+    expect(JSON.parse(kv.getItem(KEYS.lastTraining)!).schemaVersion).toBe(3); // written back
+  });
+  const activeV2 = (currentIndex: number): ActiveSessionV2 => ({
+    schemaVersion: 2,
+    snapshot: v2,
+    exercises: [],
+    countToday: 7,
+    currentIndex,
+    segmentStartedAt: 1_000,
+    pausedAt: 5_000,
+    skipped: 1,
+  });
+  it.each([
+    [1, 1],
+    [4, 4],
+    [5, 5],
+    [6, 5],
+  ])('a running training at index %i (v2) → index %i (v3), same timing (B163)', (from, to) => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.active, JSON.stringify(activeV2(from)));
+    const a = new AppStore(kv).loadActive()!;
+    expect(a).toMatchObject({
+      schemaVersion: 3,
+      currentIndex: to,
+      segmentStartedAt: 1_000,
+      pausedAt: 5_000,
+      skipped: 1,
+    });
+    expect(a.snapshot.blocks).toHaveLength(4);
+    // in the closing (5) or finished (6): finished in schema 3, so no "Doorgaan waar je was?" (AC-58)
+    expect(isOver(a, 5_000)).toBe(from >= 5);
+  });
+  it('schema 1 (before W-02) is still thrown away silently (AC-53)', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...v2, schemaVersion: 1 }));
+    expect(new AppStore(kv).loadLastTraining()).toBeNull();
+    expect(kv.getItem(KEYS.lastTraining)).toBeNull();
+  });
+});
+
+describe('B167: the last chosen number of blocks', () => {
+  it('the first time 4; a saved choice comes back; an invalid one gives 4 again', () => {
+    const kv = new MemoryKeyValue();
+    expect(new AppStore(kv).loadBlockCount()).toBe(4);
+    new AppStore(kv).saveBlockCount(6);
+    expect(new AppStore(kv).loadBlockCount()).toBe(6);
+    kv.setItem(KEYS.blockCount, JSON.stringify({ schemaVersion: 1, count: 7 }));
+    expect(new AppStore(kv).loadBlockCount()).toBe(4);
+  });
+  it('the settings document is unchanged, so stored settings stay valid', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.settings, JSON.stringify({ ...DEFAULT_SETTINGS, room: { length: 30, width: 20 } }));
+    new AppStore(kv).saveBlockCount(2);
+    expect(new AppStore(kv).loadSettings().room).toEqual({ length: 30, width: 20 });
   });
 });

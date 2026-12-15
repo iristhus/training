@@ -1,26 +1,22 @@
 // Shared rules of the domain. One place per rule, with its FR/B number (bouwplan §6.2).
-import type { ChildCount, Exercise, FieldSize, Segments } from './types';
-import { MATCH_SECONDS, SEGMENT_ORDER } from './types';
+import type { ChildCount, Exercise, FieldSize, Training } from './types';
 
 /** Standard room, first time and for the catalog count (FR-16, B21; B93). */
 export const DEFAULT_ROOM: FieldSize = { length: 34, width: 25 };
 
-/** Planned total of a training (H1, B08). */
-export const TOTAL_SECONDS = 60 * 60;
-/** Upper limit of a practice block (B15-1). */
+/** Upper limit of an exercise block (B15-1); not for the match (B162). */
 export const BLOCK_MAX_SECONDS = 10 * 60;
-/** Steppers change a duration per minute (B54, K02); the match has no stepper (B75). */
+/** Steppers change a duration per minute (B54, K02); since W-04 also the match (B161). */
 export const STEP_SECONDS = 60;
 
-/** Standard distribution of FR-10 (B139): 4 x 10 + 15 + 5 = 60 min. */
-export const STANDARD_DURATIONS: { readonly [K in keyof Segments]: number } = {
-  block1: 600,
-  block2: 600,
-  block3: 600,
-  block4: 600,
-  match: MATCH_SECONDS,
-  closing: 300,
-};
+/**
+ * Standard distribution of FR-10 (B160, B161): every exercise block 10 min, the match 15 min.
+ * There is no fixed total any more (H1 and W1 lapsed, B160): the total is the sum of the parts.
+ */
+export const BLOCK_SECONDS = 10 * 60;
+export const MATCH_SECONDS = 15 * 60;
+/** H3 (B02, B162): the match lasts at least 15 min; shorter gives W3. */
+export const MATCH_MIN_SECONDS = 15 * 60;
 
 /** Minimum number of fitting exercises per number of children in the catalog (B82, B93, B141, AC-50). */
 export const CATALOG_MINIMUM: { readonly [K in ChildCount]: number } = { 4: 4, 5: 6, 6: 6, 7: 4, 8: 4 };
@@ -52,9 +48,9 @@ export function fitsExercise(exercise: Exercise, count: number, room: FieldSize)
   return fitsCount(exercise, count) && fitsRoom(exercise, room);
 }
 
-/** Sum of all planned durations. */
-export function totalSeconds(segments: Segments): number {
-  return SEGMENT_ORDER.reduce((sum, key) => sum + segments[key].durationSeconds, 0);
+/** Sum of all planned durations: the total shown in S3 and S2b (FR-10, B160). */
+export function totalSeconds(t: Pick<Training, 'blocks' | 'match'>): number {
+  return t.blocks.reduce((sum, b) => sum + b.durationSeconds, t.match.durationSeconds);
 }
 
 /** Smallest field size in a list of exercises, by area (for S3-M, ontwerp §8 A8). */

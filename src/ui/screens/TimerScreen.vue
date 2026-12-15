@@ -2,14 +2,14 @@
 // S7/S8 timer (FR-19; B44, B45, B47, B63, B75; K10, K20, K21). The match looks like any segment.
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { SEGMENT_ORDER } from '../../core/model/types';
+import { segmentOrder } from '../../core/model/types';
 import { app } from '../state';
 import { nextSegmentNow, run, togglePause, undoLast } from '../run';
 import { durationOf, nameOf, timer } from '../runView';
 import { signalState, unlockSound } from '../../device/signal';
 import { wakeLockState } from '../../device/wakeLock';
 import { debugLine, markTimerVisible } from '../debug';
-import { mmss, SEGMENT_LABEL, T, timerText, X } from '../texts.nl';
+import { mmss, segmentLabel, T, timerText, X } from '../texts.nl';
 import { fitTimer, timerFallback } from '../timerFit';
 import AppIcon from '../components/AppIcon.vue';
 
@@ -33,16 +33,20 @@ const nextTappable = computed(() => {
 const nextText = computed(() => {
   const n = nextKey.value;
   if (!n) return T.nextIsEnd;
-  return X.nextSegment(SEGMENT_LABEL[n], mmss(durationOf(n)));
+  return X.nextSegment(segmentLabel(n), mmss(durationOf(n)));
 });
 const isMatch = computed(() => key.value === 'match');
+/** n: the number of blocks of this training, incl. the match (K43: "Onderdeel x van n"). */
+const segmentCount = computed(() => (run.active ? segmentOrder(run.active.snapshot).length : 0));
 const soundBlockedShown = computed(() => app.settings.sound && signalState.soundBlocked);
 const parts = computed(() =>
-  SEGMENT_ORDER.map((k, i) => ({
-    k,
-    grow: durationOf(k),
-    cls: t.value && i < t.value.index ? 'p-done' : t.value && i === t.value.index ? 'p-now' : 'p-todo',
-  })).filter((p) => p.grow > 0),
+  (run.active ? segmentOrder(run.active.snapshot) : [])
+    .map((k, i) => ({
+      k,
+      grow: durationOf(k),
+      cls: t.value && i < t.value.index ? 'p-done' : t.value && i === t.value.index ? 'p-now' : 'p-todo',
+    }))
+    .filter((p) => p.grow > 0),
 );
 </script>
 
@@ -50,10 +54,10 @@ const parts = computed(() =>
   <div v-if="t && key" class="ux-screen">
     <div class="ux-top">
       <div class="ux-progress-wrap">
-        <div class="prog" role="img" :aria-label="X.progressLabel(t.index + 1, SEGMENT_ORDER.length)">
+        <div class="prog" role="img" :aria-label="X.progressLabel(t.index + 1, segmentCount)">
           <div v-for="p in parts" :key="p.k" :class="p.cls" :style="{ flexGrow: p.grow }"></div>
         </div>
-        <p class="sec">{{ X.progress(t.index + 1, SEGMENT_ORDER.length, timerText(t.totalRemainingMs)) }}</p>
+        <p class="sec">{{ X.progress(t.index + 1, segmentCount, timerText(t.totalRemainingMs)) }}</p>
       </div>
       <RouterLink class="ubtn" to="/uitvoeren/instellingen" :aria-label="X.settingsLabel"
         ><AppIcon name="gear" :size="28"
@@ -61,7 +65,7 @@ const parts = computed(() =>
     </div>
 
     <div class="ux-now">
-      <p class="now-label">{{ X.nowLabel(SEGMENT_LABEL[key]) }}</p>
+      <p class="now-label">{{ X.nowLabel(segmentLabel(key)) }}</p>
       <p class="now-name">{{ nameOf(key) }}</p>
       <p
         ref="timeEl"
@@ -87,11 +91,11 @@ const parts = computed(() =>
       v-if="nextTappable && nextKey"
       class="kader ux-next daarna"
       :to="`/uitvoeren/spiekbrief/${nextKey}`"
-      :aria-label="X.nextAria(SEGMENT_LABEL[nextKey], nameOf(nextKey), Math.round(durationOf(nextKey) / 60))"
+      :aria-label="X.nextAria(segmentLabel(nextKey), nameOf(nextKey), Math.round(durationOf(nextKey) / 60))"
       data-testid="next"
     >
       <span class="daarna-text">
-        <span class="next-label">{{ X.nextHead(SEGMENT_LABEL[nextKey], mmss(durationOf(nextKey))) }}</span>
+        <span class="next-label">{{ X.nextHead(segmentLabel(nextKey), mmss(durationOf(nextKey))) }}</span>
         <span class="next-text">{{ nameOf(nextKey) }}</span>
         <span class="next-hint">{{ X.nextTapHint }}</span>
       </span>

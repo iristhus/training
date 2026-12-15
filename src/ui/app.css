@@ -582,6 +582,25 @@ a.src {
 .tl > div:last-child {
   border-right: 0;
 }
+/* K41 (ontwerp v6): every area at least 24 px; the match area shows only "P" below 56 px */
+.tl > div {
+  min-width: 24px;
+  container-type: inline-size;
+}
+.tl-short {
+  display: none;
+}
+.tl-short::after {
+  content: 'P';
+}
+@container (width < 56px) {
+  .c-partij .tl-full {
+    display: none;
+  }
+  .c-partij .tl-short {
+    display: inline;
+  }
+}
 .tl > .c-blok.odd {
   background: repeating-linear-gradient(
     90deg,
@@ -698,9 +717,10 @@ a.src {
   padding: 0;
   cursor: pointer;
 }
+/* K41 (ontwerp v6): a stepper end that cannot be used: grey area, icon in the disabled colour */
 .stepper button[disabled] {
+  background: var(--c-bg);
   color: var(--c-disabled-text);
-  opacity: 0.55;
   cursor: default;
 }
 .stepper-value {
@@ -857,4 +877,28 @@ a.src {
   color: var(--c-text-2);
   background: linear-gradient(transparent, var(--c-bg) 55%);
   pointer-events: none;
+}
+
+/* K41 (ontwerp v6): the block stepper on its own line under the children, above the time bar */
+.blocks-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.blocks-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.blocks-text {
+  min-width: 0;
+}
+.blocks-title {
+  margin: 0;
+  font-size: 18px;
+}
+/* ontwerp v6 (.bcnt .stp span): a narrower value, so the line under "Blokken" stays on one line */
+.blocks-row .stepper-value {
+  min-width: 40px;
 }

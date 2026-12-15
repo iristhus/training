@@ -2,20 +2,12 @@
 // or the last training is written to localStorage at once (K28, B71); there is no "Opslaan".
 import { computed, reactive, toRaw } from 'vue';
 import catalog from 'virtual:catalog';
-import type {
-  BlockKey,
-  ChildCount,
-  FieldSize,
-  LastTraining,
-  SegmentKey,
-  Settings,
-  Training,
-} from '../core/model/types';
-import { BLOCK_KEYS } from '../core/model/types';
+import type { BlockKey, ChildCount, FieldSize, LastTraining, Settings, Training } from '../core/model/types';
+import { BLOCK_COUNT_MAX, blockIndex, blockKey } from '../core/model/types';
 import { check, type Finding, warnings } from '../core/check/check';
-import { fittingExercises, makeProposal } from '../core/proposal/proposal';
-import { seededRng } from '../core/proposal/rng';
-import { STANDARD_DURATIONS } from '../core/model/rules';
+import { addBlock, clampBlockCount, fittingExercises, makeProposal, removeBlock } from '../core/proposal/proposal';
+import { seededRng, type Rng } from '../core/proposal/rng';
+import { BLOCK_SECONDS, MATCH_SECONDS } from '../core/model/rules';
 import { AppStore } from '../store/storage';
 import { askPersistOnce } from '../store/persist';
 
@@ -27,6 +19,8 @@ export const store = AppStore.browser();
 export const app = reactive({
   settings: store.loadSettings() as Settings,
   lastTraining: store.loadLastTraining() as LastTraining | null,
+  /** B167: the last chosen number of blocks (1–6, incl. the match), for "Maak training"; first time 4. */
+  blockCount: store.loadBlockCount(),
   /** Result of the last failed proposal, for S3-M (FR-23 rule 1). Not stored. */
   noProposal: null as null | {
     reason: 'room' | 'count';
@@ -91,17 +85,24 @@ export function firstTap(): void {
   askPersistOnce();
 }
 
+/** A fresh seeded random source for the proposer (the core has no Math.random, P17). */
+function freshRng(): Rng {
+  return seededRng((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0);
+}
+
 /**
- * "Maak voorstel" / "Nieuw voorstel" (FR-06, FR-23). On success the proposal replaces the last
+ * "Maak training" / "Nieuwe training" (FR-06, FR-23, B159). On success the training replaces the last
  * training (B71); on FR-23 rule 1 nothing is replaced and S3-M gets its data (K30).
+ * Number of blocks (B167): "Maak training" uses the last choice; "Nieuwe training" the number of the
+ * current training (so AC-47 compares like with like).
  */
 export function propose(count: ChildCount, previous?: Training): boolean {
-  const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
   const r = makeProposal({
     count,
     room: app.settings.room,
+    blockCount: previous ? previous.blocks.length + 1 : app.blockCount,
     exercises: catalog.exercises,
-    rng: seededRng(seed),
+    rng: freshRng(),
     previous,
     createdAt: localStamp(),
   });
@@ -114,19 +115,53 @@ export function propose(count: ChildCount, previous?: Training): boolean {
   return true;
 }
 
-/** K08: back to the standard distribution of FR-10, keeping the chosen exercises. */
+/** B167: remember the chosen number of blocks for the next "Maak training". */
+function rememberBlockCount(n: number): void {
+  app.blockCount = clampBlockCount(n);
+  store.saveBlockCount(app.blockCount);
+  app.storageFailed = store.writeFailed;
+}
+
+/**
+ * The block stepper in S3 (K41, B167): + adds an exercise block of 10 min before the match (FR-23),
+ * − removes the last exercise block. The match stays last. The new number is remembered.
+ */
+export function changeBlockCount(delta: 1 | -1): void {
+  const t = app.lastTraining;
+  if (!t) return;
+  const raw = structuredClone(toRaw(t)) as Training;
+  const changed =
+    delta > 0
+      ? addBlock(raw, {
+          count: raw.childCount,
+          room: app.settings.room,
+          exercises: catalog.exercises,
+          rng: freshRng(),
+        })
+      : removeBlock(raw);
+  if (!changed) return;
+  saveTraining(changed);
+  rememberBlockCount(changed.blocks.length + 1);
+}
+
+/** "+" is possible: fewer than 6 blocks and at least one fitting exercise (PM, provisional). */
+export function canAddBlock(t: Training): boolean {
+  return (
+    t.blocks.length + 1 < BLOCK_COUNT_MAX &&
+    fittingExercises(catalog.exercises, t.childCount, app.settings.room).length > 0
+  );
+}
+
+/** K08: back to the standard distribution of FR-10 (10 min per exercise block, match 15), same blocks. */
 export function restoreStandard(): void {
   updateTraining((t) => {
-    for (const key of Object.keys(STANDARD_DURATIONS) as SegmentKey[]) {
-      (t.segments[key] as { durationSeconds: number }).durationSeconds = STANDARD_DURATIONS[key];
-    }
+    t.blocks.forEach((b) => (b.durationSeconds = BLOCK_SECONDS));
+    t.match.durationSeconds = MATCH_SECONDS;
   });
 }
 
 export function isStandard(t: Training): boolean {
-  return (Object.keys(STANDARD_DURATIONS) as SegmentKey[]).every(
-    (k) => t.segments[k].durationSeconds === STANDARD_DURATIONS[k],
-  );
+  return t.blocks.every((b) => b.durationSeconds === BLOCK_SECONDS) && t.match.durationSeconds === MATCH_SECONDS;
 }
 
 export const findings = computed<Finding[]>(() =>
@@ -137,14 +172,14 @@ export const warningList = computed(() => warnings(findings.value));
 export const exerciseById = (id: string) => catalog.exercises.find((e) => e.id === id && e.active) ?? null;
 
 /**
- * K31: a block repeats an earlier block because fewer than 3 exercises fit (FR-23 rule 2).
- * Derived, not stored: only when the repetition is explained by too few fitting exercises.
+ * K31: a block repeats an earlier block because fewer exercises fit than there are exercise blocks
+ * (FR-23 rule 2, B166). Derived, not stored: only when the repetition is explained by too few to choose.
  */
 export function repeatOf(t: Training, block: BlockKey): { sameAs: BlockKey; fitting: number } | null {
-  const i = BLOCK_KEYS.indexOf(block);
-  const id = t.segments[block].exerciseId;
-  const first = BLOCK_KEYS.findIndex((k) => t.segments[k].exerciseId === id);
-  if (first >= i) return null;
+  const i = blockIndex(block);
+  const id = t.blocks[i]?.exerciseId;
+  const first = t.blocks.findIndex((b) => b.exerciseId === id);
+  if (id === undefined || first >= i) return null;
   const fitting = fittingExercises(catalog.exercises, t.childCount, app.settings.room).length;
-  return fitting < 3 ? { sameAs: BLOCK_KEYS[first], fitting } : null;
+  return fitting < t.blocks.length ? { sameAs: blockKey(first), fitting } : null;
 }

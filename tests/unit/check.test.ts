@@ -1,4 +1,4 @@
-// Step 2: check W1, W2, W4, W5, W7 and info (FR-13, FR-14, FR-08, FR-11, B52, B75).
+// Check W3, W4, W5, W7 and info (FR-13, FR-14, FR-08, B52), since W-04 (B160–B162): W1 lapsed, W3 back.
 // Per code a positive case, a negative case and the boundary value (bouwplan step 2).
 import { describe, expect, it } from 'vitest';
 import {
@@ -29,26 +29,30 @@ describe('AC-19: a training without deviations has no warning', () => {
   });
 });
 
-describe('W1 (H1, AC-14): total is not 60:00', () => {
-  it('60:00 gives no W1', () => expect(codes()).not.toContain('W1'));
-  it('59:00 gives W1 with the real total', () => {
-    const f = check(withDuration(base, 'closing', 240), room, 6, cat);
-    expect(f).toContainEqual({ level: 'warning', code: 'W1', segment: null, totalSeconds: 3540 });
+describe('W1 lapsed (B160, AC-01): a changed total gives no warning', () => {
+  it('any total, shorter or longer, gives no warning about the total', () => {
+    for (const s of [0, 300, 540]) expect(codes(withDuration(base, 'block1', s))).toEqual([]);
+    expect(check(base, room, 6, cat).map((f) => f.code)).not.toContain('W1');
   });
-  it('61:00 gives W1', () => {
-    const f = check(withDuration(base, 'closing', 360), room, 6, cat);
-    expect(f).toContainEqual({ level: 'warning', code: 'W1', segment: null, totalSeconds: 3660 });
-  });
-  it('restoring 60:00 removes W1 (AC-14)', () => {
-    const t = withDuration(withDuration(base, 'closing', 240), 'closing', 300);
-    expect(codes(t)).toEqual([]);
+  it('W2 fell away with W-02 (B139): no drink break', () => {
+    expect(check(base, room, 6, cat).map((f) => f.code)).not.toContain('W2');
   });
 });
 
-describe('W2 fell away with W-02 (B139): there is no drink break', () => {
-  it('no W2 code can occur; a training has exactly the 6 segments of FR-09', () => {
-    expect(Object.keys(base.segments)).toEqual(['block1', 'block2', 'block3', 'block4', 'match', 'closing']);
-    expect(check(base, room, 6, cat).map((f) => f.code)).not.toContain('W2');
+describe('W3 (H3, B162, AC-56): the match shorter than 15:00', () => {
+  it('15:00 gives no W3', () => expect(codes()).not.toContain('W3'));
+  it('14:00 gives W3 with the duration; starting stays possible (it is a warning)', () => {
+    const f = check(withDuration(base, 'match', 840), room, 6, cat);
+    expect(f).toContainEqual({ level: 'warning', code: 'W3', segment: 'match', durationSeconds: 840 });
+  });
+  it('back to 15:00 removes W3', () => {
+    expect(codes(withDuration(withDuration(base, 'match', 840), 'match', 900))).toEqual([]);
+  });
+  it('20:00 gives no W3 and no W4: W4 is for exercise blocks only (AC-17, AC-56)', () => {
+    expect(codes(withDuration(base, 'match', 1200))).toEqual([]);
+  });
+  it('also at 1 block (only the match)', () => {
+    expect(codes(withDuration(training([]), 'match', 600))).toEqual(['W3']);
   });
 });
 
@@ -177,25 +181,17 @@ describe('info (R04): not a warning, not counted for AC-19', () => {
   });
 });
 
-describe('AC-44: the match stays 15:00 when other segments change', () => {
-  it('changing other durations gives W1, not a different match', () => {
-    const t = withDuration(base, 'block1', 300);
-    expect(t.segments.match.durationSeconds).toBe(900);
-    expect(codes(t)).toEqual(['W1']);
-  });
-});
-
-describe('S4 example A (ontwerp v4): 5 children, W1 62:00, W4 at block 2, W5 at block 3', () => {
-  it('gives exactly these three warnings in the S4 order', () => {
+describe('S4 example A (ontwerp v6): 5 children, W4 at block 2, W5 at block 3, W3 at the match', () => {
+  it('gives exactly these three warnings in the S4 order: the blocks, then the match', () => {
     let t = withExercise(base, 'block3', 'fx-delta');
     t = withDuration(t, 'block2', 720);
+    t = withDuration(t, 'match', 720);
     const w = warnings(check(t, room, 5, cat));
     expect(w.map((f) => [f.code, f.segment])).toEqual([
-      ['W1', null],
       ['W4', 'block2'],
       ['W5', 'block3'],
+      ['W3', 'match'],
     ]);
-    expect(w[0]).toMatchObject({ totalSeconds: 3720 });
   });
 });
 

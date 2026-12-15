@@ -2,28 +2,30 @@
 import { describe, expect, it } from 'vitest';
 import { check, warnings } from '../../src/core/check/check';
 import { DEFAULT_ROOM } from '../../src/core/model/rules';
-import { equipmentLine, findingAtSegment, findingsHeader, findingSummary, mmss } from '../../src/ui/texts.nl';
+import { equipmentLine, findingAtSegment, findingsHeader, findingSummary, mmss, T, X } from '../../src/ui/texts.nl';
 import { fixture, training, withDuration, withExercise } from './helpers';
 
 const cat = fixture();
 const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india']);
 
-describe('S4-T1 example A (5 children, ontwerp v5: the warning sign is an icon, K37)', () => {
+describe('S4-T1 example A (5 children, ontwerp v6: W3 instead of W1; the warning sign is an icon, K37)', () => {
   let t = withExercise(base, 'block3', 'fx-delta');
   t = withDuration(t, 'block2', 720);
+  t = withDuration(t, 'match', 720);
   const w = warnings(check(t, DEFAULT_ROOM, 5, cat));
   it('summary lines are word for word as in S4', () => {
     expect(findingsHeader(w.length)).toBe('3 afwijkingen.');
     expect(w.map(findingSummary)).toEqual([
-      'Totaal 62:00 min (eis: 60 min)',
       'Blok 2: 12:00 min (eis: blok ≤ 10 min)',
       'Blok 3: voor 6–8 kinderen, je hebt er 5',
+      'Partij: 12:00 min (eis: partij ≥ 15 min)',
     ]);
   });
   it('lines at the segment are word for word as in S4', () => {
-    expect(w.slice(1).map(findingAtSegment)).toEqual([
+    expect(w.map(findingAtSegment)).toEqual([
       'Meer dan 10 min (eis: blok ≤ 10 min)',
       'Voor 6–8 kinderen, je hebt er 5',
+      'Korter dan 15 min (eis: partij ≥ 15 min)',
     ]);
   });
 });
@@ -78,5 +80,25 @@ describe('equipment line (FR-20, B93, B121)', () => {
         { kind: 'bib', count: 1 },
       ]),
     ).toBe('1 hoedje · 2 mini-doeltjes · 1 hesje');
+  });
+});
+
+describe('W-04 texts (ontwerp v6, B159)', () => {
+  it('the block stepper line and the S2b line, also in the singular', () => {
+    expect(T.blocksMeaning(4, '45 min')).toBe('3 oefeningen + partij · 45 min');
+    expect(T.blocksMeaning(2, '25 min')).toBe('1 oefening + partij · 25 min');
+    expect(T.blocksMeaning(1, '15 min')).toBe('alleen de partij · 15 min');
+    expect(T.blocksLine(4, '45 min')).toBe('4 blokken · 45 min');
+    expect(T.blocksLine(1, '15 min')).toBe('1 blok · 15 min');
+  });
+  it('the time bar label as in ontwerp v6', () => {
+    expect(T.timeBarLabel([10, 10, 10], 15)).toBe('Verdeling van 45 minuten: blok 1 tot 3 elk 10, partij 15');
+    expect(T.timeBarLabel([], 15)).toBe('Verdeling van 15 minuten: alleen de partij, 15');
+    expect(T.timeBarLabel([10, 12], 15)).toBe('Verdeling van 37 minuten: blok 1 10, blok 2 12, partij 15');
+  });
+  it('"voorstel" is "training" in every text (B159)', () => {
+    const all = JSON.stringify([T, X], (_, v: unknown) => (typeof v === 'function' ? String(v) : v));
+    expect(all).not.toMatch(/voorstel/i);
+    expect(all).not.toMatch(/afsluiting/i); // AC-57
   });
 });

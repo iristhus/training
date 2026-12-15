@@ -1,17 +1,19 @@
 // Derived view data for the execution screens: names and durations from the snapshot (R10).
 import { computed } from 'vue';
 import type { BlockKey, BundledExercise, BundledMatch, SegmentKey } from '../core/model/types';
+import { blockOf, durationOfSegment } from '../core/model/types';
 import { state as timerState } from '../core/timer/timer';
 import { matchSetup } from '../core/check/check';
 import { run } from './run';
-import { SEGMENT_LABEL, T } from './texts.nl';
+import { segmentLabel, T } from './texts.nl';
 
 export const timer = computed(() => (run.active ? timerState(run.active, run.now) : null));
 
 export function exerciseOf(key: SegmentKey): BundledExercise | null {
   const a = run.active;
-  if (!a || !key.startsWith('block')) return null;
-  const id = a.snapshot.segments[key as BlockKey].exerciseId;
+  if (!a || key === 'match') return null;
+  const id = blockOf(a.snapshot, key as BlockKey)?.exerciseId;
+  if (!id) return null;
   return (a.exercises.find((e) => e.id === id && e.kind === 'exercise') as BundledExercise | undefined) ?? null;
 }
 
@@ -28,10 +30,9 @@ export function setupToday() {
 export function nameOf(key: SegmentKey): string {
   if (key === 'match') {
     const s = setupToday();
-    return s ? `${s.teamA} tegen ${s.teamB}` : SEGMENT_LABEL.match;
+    return s ? `${s.teamA} tegen ${s.teamB}` : segmentLabel('match');
   }
-  if (key.startsWith('block')) return exerciseOf(key)?.name ?? T.notInCatalogName;
-  return SEGMENT_LABEL[key];
+  return exerciseOf(key)?.name ?? T.notInCatalogName;
 }
 
-export const durationOf = (key: SegmentKey) => (run.active ? run.active.snapshot.segments[key].durationSeconds : 0);
+export const durationOf = (key: SegmentKey) => (run.active ? durationOfSegment(run.active.snapshot, key) : 0);

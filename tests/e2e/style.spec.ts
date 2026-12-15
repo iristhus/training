@@ -15,19 +15,14 @@ const ids = catalog.exercises.map((e) => e.id);
 /** The two longest names: the worst case for the timer (NU and DAARNA). */
 const longest = [...catalog.exercises].sort((a, b) => b.name.length - a.name.length).map((e) => e.id);
 
+/** A schema 3 training (W-04): the given exercise blocks of 10 min (block 1 adjustable), then the match. */
 function training(childCount: number, blocks: string[], block1Seconds = 600) {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     childCount,
     createdAt: '2026-12-14 18:40',
-    segments: {
-      block1: { durationSeconds: block1Seconds, exerciseId: blocks[0] },
-      block2: { durationSeconds: 600, exerciseId: blocks[1] },
-      block3: { durationSeconds: 600, exerciseId: blocks[2] },
-      block4: { durationSeconds: 600, exerciseId: blocks[3] },
-      match: { durationSeconds: 900 },
-      closing: { durationSeconds: 300 },
-    },
+    blocks: blocks.map((exerciseId, i) => ({ exerciseId, durationSeconds: i === 0 ? block1Seconds : 600 })),
+    match: { durationSeconds: 900 },
   };
 }
 /** A static file of the same origin: no app runs there, so no running training is saved on pagehide. */
@@ -388,4 +383,21 @@ test('CI guard: on Linux, Chrome renders system-ui as Roboto (the S24 font)', as
   });
   expect(widths.roboto).not.toBeCloseTo(widths.fallback, 0); // Roboto is really installed
   expect(widths.system).toBeCloseTo(widths.roboto, 0);
+});
+
+test('B43, B157 at 360 x 655 with 1 block (only the match) and 6 blocks: timer and sheets fit, Volgende at height − 164', async ({
+  page,
+}) => {
+  await page.setViewportSize(S24_VISIBLE);
+  for (const blocks of [[], longest.slice(0, 5)]) {
+    await seed(page, 8, blocks);
+    await page.getByTestId('start').click();
+    await expect(page.getByTestId('remaining')).toBeVisible();
+    await expect(page.locator('.ux-progress-wrap')).toContainText(`Onderdeel 1 van ${blocks.length + 1}`);
+    expect(await noScroll(page), `S7/S8 with ${blocks.length + 1} blocks`).toBe(true);
+    const next = (await page.getByRole('button', { name: 'Volgende' }).boundingBox())!;
+    expect(next.y).toBeCloseTo(655 - 164, 0);
+    await page.getByRole('link', { name: /^Spiekbrief/ }).click();
+    expect(await noScroll(page), `first sheet with ${blocks.length + 1} blocks`).toBe(true);
+  }
 });

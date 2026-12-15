@@ -3,7 +3,6 @@
 import { reactive, toRaw } from 'vue';
 import type { Router } from 'vue-router';
 import type { ActiveSession, BundledExercise, BundledMatch, ChildCount, Training } from '../core/model/types';
-import { BLOCK_KEYS } from '../core/model/types';
 import {
   advance,
   changeCount,
@@ -44,9 +43,9 @@ let router: Router | null = null;
 
 /** The exercises used, plus the match, as a copy with SVG (architectuur §3.3, R10). */
 function exercisesFor(t: Training): (BundledExercise | BundledMatch)[] {
-  const used = BLOCK_KEYS.map((k) => catalog.exercises.find((e) => e.id === t.segments[k].exerciseId)).filter(
-    (e): e is BundledExercise => e !== undefined,
-  );
+  const used = t.blocks
+    .map((b) => catalog.exercises.find((e) => e.id === b.exerciseId))
+    .filter((e): e is BundledExercise => e !== undefined);
   const out: (BundledExercise | BundledMatch)[] = [...new Set(used)].map((e) => toRaw(e));
   return [...out, toRaw(catalog.match)];
 }
@@ -138,7 +137,7 @@ export function undoLast(): void {
   if (!back) return;
   run.active = back;
   run.done = null;
-  holdScreenOn(); // finish() released it; the closing runs again (this is a tap)
+  holdScreenOn(); // finish() released it; the last block (the match) runs again (this is a tap)
   save();
   void router?.push('/uitvoeren');
 }
@@ -162,7 +161,7 @@ export function countToday(): ChildCount | null {
 function finish(live: boolean): void {
   const a = run.active;
   if (!a) return;
-  if (live) signal(app.settings); // B44: also at the end of the closing (§5.3 case 4)
+  if (live) signal(app.settings); // B44: also at the end of the match, the last block (§5.3 case 4, B160)
   run.done = { snapshot: a.snapshot, countToday: a.countToday, skipped: a.skipped };
   store.clearActive();
   setPendingCount(null); // B93, B120: after finishing the training's own number applies again

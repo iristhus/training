@@ -3,12 +3,12 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { BlockKey, BundledExercise } from '../../core/model/types';
-import { BLOCK_KEYS } from '../../core/model/types';
+import { blockIndex, blockKey, isBlockKey } from '../../core/model/types';
 import { exerciseWarnings } from '../../core/check/check';
 import SketchSvg from '../components/SketchSvg.vue';
 import AppIcon from '../components/AppIcon.vue';
 import { app, catalog, firstTap, updateTraining } from '../state';
-import { equipmentLine, field, findingAtSegment, SEGMENT_LABEL, T } from '../texts.nl';
+import { equipmentLine, field, findingAtSegment, segmentLabel, T } from '../texts.nl';
 
 const route = useRoute();
 const router = useRouter();
@@ -17,13 +17,14 @@ const tab = ref<'fits' | 'warn'>('fits');
 const open = ref<string | null>(null);
 
 onMounted(() => {
-  if (!app.lastTraining || !(BLOCK_KEYS as readonly string[]).includes(block.value)) router.replace('/');
+  if (!app.lastTraining || !isBlockKey(block.value) || !app.lastTraining.blocks[blockIndex(block.value)])
+    router.replace('/');
 });
 
 const t = computed(() => app.lastTraining);
 const candidates = computed(() => {
   if (!t.value) return [];
-  const current = t.value.segments[block.value]?.exerciseId;
+  const current = t.value.blocks[blockIndex(block.value)]?.exerciseId;
   return catalog.exercises
     .filter((e) => e.active && e.id !== current)
     .map((e) => ({ e, warnings: exerciseWarnings(e, block.value, t.value!.childCount, app.settings.room) }));
@@ -32,22 +33,29 @@ const fits = computed(() => candidates.value.filter((c) => c.warnings.length ===
 const warned = computed(() => candidates.value.filter((c) => c.warnings.length > 0));
 const shown = computed(() => (tab.value === 'fits' ? fits.value : warned.value));
 
-const otherBlock = (e: BundledExercise) =>
-  BLOCK_KEYS.find((k) => k !== block.value && t.value?.segments[k].exerciseId === e.id);
+const otherBlock = (e: BundledExercise) => {
+  const i = t.value?.blocks.findIndex((b, j) => j !== blockIndex(block.value) && b.exerciseId === e.id) ?? -1;
+  return i >= 0 ? blockKey(i) : undefined;
+};
 const sizeText = (e: BundledExercise) => (e.fieldSizes?.length ? ` · ${e.fieldSizes.map(field).join(' of ')}` : '');
 
 function choose(e: BundledExercise) {
   firstTap();
-  updateTraining((x) => (x.segments[block.value].exerciseId = e.id));
-  router.push('/voorstel');
+  updateTraining((x) => {
+    const b = x.blocks[blockIndex(block.value)];
+    if (b) b.exerciseId = e.id;
+  });
+  router.push('/training');
 }
 </script>
 
 <template>
   <div v-if="t" class="screen-frame">
     <header class="ph-head">
-      <RouterLink class="ib" to="/voorstel" :aria-label="T.proposal"><AppIcon name="back" :size="26" /></RouterLink>
-      <h1>{{ T.replaceTitle(SEGMENT_LABEL[block]) }}</h1>
+      <RouterLink class="ib" to="/training" :aria-label="T.backToTraining"
+        ><AppIcon name="back" :size="26"
+      /></RouterLink>
+      <h1>{{ T.replaceTitle(segmentLabel(block)) }}</h1>
     </header>
     <main class="ph-body">
       <div class="tabs" role="tablist">
@@ -85,7 +93,7 @@ function choose(e: BundledExercise) {
           </button>
           <span class="hint cand-meta"
             >{{ T.childrenRange(c.e.playersMin, c.e.playersMax) }}{{ sizeText(c.e)
-            }}<template v-if="otherBlock(c.e)"> · {{ T.alreadyIn(SEGMENT_LABEL[otherBlock(c.e)!]) }}</template></span
+            }}<template v-if="otherBlock(c.e)"> · {{ T.alreadyIn(segmentLabel(otherBlock(c.e)!)) }}</template></span
           >
           <span v-if="c.warnings.length === 0 && c.e.fieldSizes !== null" class="ok badge"
             ><AppIcon name="check" :size="14" />{{ T.fitsBadge }}</span

@@ -2,7 +2,7 @@
 // the state follows from the ActiveSession and the clock passed in. No Date.now() here (step 4 DoD).
 // The match is one block of 900 s without a swap moment (B75).
 import type { ActiveSession, BundledExercise, BundledMatch, ChildCount, SegmentKey, Training } from '../model/types';
-import { SEGMENT_ORDER } from '../model/types';
+import { segmentOrder, TRAINING_SCHEMA } from '../model/types';
 
 /**
  * "Volgende" while paused keeps the pause in the next segment (T-1, approved with B127).
@@ -13,10 +13,14 @@ export const NEXT_KEEPS_PAUSE = true;
 /** "Volgende" can be undone for 5 s (K10). */
 export const UNDO_MS = 5000;
 
-export const durationsMs = (t: Training): number[] => SEGMENT_ORDER.map((k) => t.segments[k].durationSeconds * 1000);
+/** Durations in the order of FR-09: the exercise blocks, then the match (W-04: no closing, B160). */
+export const durationsMs = (t: Training): number[] => [
+  ...t.blocks.map((b) => b.durationSeconds * 1000),
+  t.match.durationSeconds * 1000,
+];
 
 export interface TimerState {
-  /** 0..5; 6 = finished (B139). */
+  /** 0..n − 1 (segmentOrder); n = finished. */
   index: number;
   key: SegmentKey | null;
   nextKey: SegmentKey | null;
@@ -62,13 +66,14 @@ export function liveEnd(adv: Advance, now: number): SegmentKey | null {
  */
 export function advance(active: ActiveSession, now: number): Advance {
   const d = durationsMs(active.snapshot);
+  const order = segmentOrder(active.snapshot);
   let { currentIndex: i, segmentStartedAt: start } = active;
   const ended: SegmentKey[] = [];
   const endedAt: number[] = [];
   const at = active.pausedAt ?? now;
   while (i < d.length && at - start >= d[i]) {
     if (d[i] > 0) {
-      ended.push(SEGMENT_ORDER[i]);
+      ended.push(order[i]);
       endedAt.push(start + d[i]);
     }
     start += d[i];
@@ -102,10 +107,11 @@ export function state(active: ActiveSession, now: number): TimerState {
   const remainingMs = durationMs - elapsedMs;
   const after = d.slice(a.currentIndex + 1).reduce((s, x) => s + x, 0);
   const n = nextNonEmpty(d, a.currentIndex);
+  const order = segmentOrder(a.snapshot);
   return {
     index: a.currentIndex,
-    key: SEGMENT_ORDER[a.currentIndex],
-    nextKey: n < d.length ? SEGMENT_ORDER[n] : null,
+    key: order[a.currentIndex],
+    nextKey: n < d.length ? order[n] : null,
     elapsedMs,
     durationMs,
     remainingMs,
@@ -123,7 +129,7 @@ export function start(
   now: number,
 ): ActiveSession {
   return {
-    schemaVersion: 2,
+    schemaVersion: TRAINING_SCHEMA,
     snapshot: structuredClone(snapshot),
     exercises: structuredClone(exercises),
     countToday,
@@ -136,7 +142,7 @@ export function start(
 
 export function pause(active: ActiveSession, now: number): ActiveSession {
   const a = advance(active, now).active;
-  if (a.pausedAt !== null || a.currentIndex >= SEGMENT_ORDER.length) return a;
+  if (a.pausedAt !== null || a.currentIndex >= durationsMs(a.snapshot).length) return a;
   return { ...a, pausedAt: now };
 }
 

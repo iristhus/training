@@ -14,10 +14,10 @@ test('the real catalog: version in S1, a proposal for every number 4–8, cheat 
   for (const n of [4, 5, 6, 7, 8]) {
     await page.goto(appUrl('production') + '#/');
     await page.getByRole('button', { name: String(n), exact: true }).click();
-    await page.getByRole('button', { name: 'Maak voorstel' }).click();
+    await page.getByRole('button', { name: 'Maak training' }).click();
     if (await page.getByRole('dialog').count())
-      await page.getByRole('button', { name: 'Ja, maak nieuw voorstel' }).click();
-    await expect(page).toHaveURL(/#\/voorstel$/); // never S3-M with the real catalog (AC-50)
+      await page.getByRole('button', { name: 'Ja, maak nieuwe training' }).click();
+    await expect(page).toHaveURL(/#\/training$/); // never S3-M with the real catalog (AC-50)
     // FR-14: only W7 at the match may appear in a proposal (8 children)
     if (n === 8) await expect(page.locator('.status-line')).toContainText('Partijveld 40 x 20 m');
     else await expect(page.locator('.status-line')).toHaveCount(0); // no deviations (W-03: nothing shown)

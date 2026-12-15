@@ -20,6 +20,7 @@ import { training, withDuration } from './helpers';
 const T0 = Date.UTC(2026, 11, 15, 17, 0, 0); // a fixed moment; the core itself never reads the clock
 const s = (sec: number) => sec * 1000;
 const min = (m: number) => s(m * 60);
+// 4 exercise blocks of 10 min and the match of 15: 55 min, no closing (W-04, B160)
 const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india'], 6);
 const begin = (t = base) => start(t, [], 6, T0);
 
@@ -38,8 +39,8 @@ describe('counting down', () => {
     expect(state(begin(), T0 + s(1)).remainingMs).toBe(min(10) - s(1));
     expect(state(begin(), T0 + min(7) + s(18)).remainingMs).toBe(min(2) + s(42));
   });
-  it('total remaining at the start is 60:00', () => {
-    expect(state(begin(), T0).totalRemainingMs).toBe(min(60));
+  it('total remaining at the start is the sum of the blocks: 55:00 here (B160)', () => {
+    expect(state(begin(), T0).totalRemainingMs).toBe(min(55));
   });
 });
 
@@ -55,14 +56,14 @@ describe('automatically on (B47), also over several segments at once', () => {
     expect(a.ended).toEqual(['block1', 'block2', 'block3']);
     expect(state(begin(), now)).toMatchObject({ key: 'block4', remainingMs: min(10) - s(30), nextKey: 'match' });
   });
-  it('AC-51: the order is block 1–4, match, closing; nothing else', () => {
+  it('AC-51, AC-55, AC-57: the order is the exercise blocks, then the match; no closing, nothing else', () => {
     const keys: string[] = [];
     let a: ActiveSession = begin();
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       keys.push(state(a, T0).key!);
       a = next(a, T0).active;
     }
-    expect(keys).toEqual(['block1', 'block2', 'block3', 'block4', 'match', 'closing']);
+    expect(keys).toEqual(['block1', 'block2', 'block3', 'block4', 'match']);
     expect(state(a, T0).finished).toBe(true);
   });
   it('advance without a change returns the same object', () => {
@@ -85,10 +86,10 @@ describe('pause over a boundary', () => {
     const a = begin();
     expect(resume(a, T0 + s(9))).toBe(a);
   });
-  it('§5.3 case 5: a pause makes the training longer than 60 min (no W1 by design)', () => {
+  it('§5.3 case 5: a pause makes the training longer by the pause (55 + 5 min)', () => {
     const r = resume(pause(begin(), T0 + min(1)), T0 + min(6));
-    expect(state(r, T0 + min(64)).finished).toBe(false);
-    expect(state(r, T0 + min(65)).finished).toBe(true);
+    expect(state(r, T0 + min(59)).finished).toBe(false);
+    expect(state(r, T0 + min(60)).finished).toBe(true);
   });
 });
 
@@ -112,12 +113,12 @@ describe('"Volgende" and undo within 5 s (K10, K13)', () => {
     const { active } = next(pause(begin(), T0 + min(1)), T0 + min(2));
     expect(state(active, T0 + min(9))).toMatchObject({ key: 'block2', remainingMs: min(10), paused: true });
   });
-  it('"Volgende" on the closing ends the training; again does nothing', () => {
+  it('"Volgende" on the match, the last block, ends the training; again does nothing (K43)', () => {
     let a: ActiveSession = begin();
-    for (let i = 0; i < 6; i++) a = next(a, T0 + s(i)).active;
-    expect(state(a, T0 + s(6)).finished).toBe(true);
-    expect(a.skipped).toBe(6);
-    expect(next(a, T0 + s(10)).active.skipped).toBe(6);
+    for (let i = 0; i < 5; i++) a = next(a, T0 + s(i)).active;
+    expect(state(a, T0 + s(5)).finished).toBe(true);
+    expect(a.skipped).toBe(5);
+    expect(next(a, T0 + s(10)).active.skipped).toBe(5);
   });
 });
 
@@ -128,7 +129,7 @@ describe('the match: one block of 15:00, no event after 7:30 (B75, AC-04, AC-33)
       key: 'match',
       durationMs: min(15),
       remainingMs: min(15),
-      nextKey: 'closing',
+      nextKey: null,
     });
   });
   it('nothing ends between the start and 15:00, also not at 7:30', () => {
@@ -160,23 +161,31 @@ describe('a segment of 0 min (B100 case 6): skipped silently', () => {
     expect(state(start(t, [], 6, T0), T0).key).toBe('block2');
     expect(advance(start(t, [], 6, T0), T0).ended).toEqual([]);
   });
-  it('a closing of 0 min: the match is the last segment that ends', () => {
-    const t = withDuration(base, 'closing', 0);
-    const a = advance(start(t, [], 6, T0), T0 + min(55));
-    expect(a.ended.at(-1)).toBe('match');
-    expect(state(a.active, T0 + min(55)).finished).toBe(true);
+  it('a match of 0 min: the last exercise block is the last segment that ends', () => {
+    const t = withDuration(base, 'match', 0);
+    const a = advance(start(t, [], 6, T0), T0 + min(40));
+    expect(a.ended.at(-1)).toBe('block4');
+    expect(state(a.active, T0 + min(40)).finished).toBe(true);
   });
 });
 
 describe('end of the training (case 4) and old stands (case 2)', () => {
-  it('the end of the closing is reported as ended (signal, B44)', () => {
-    const a = advance(begin(), T0 + min(60));
-    expect(a.ended.at(-1)).toBe('closing');
-    expect(state(a.active, T0 + min(60))).toMatchObject({ finished: true, key: null, remainingMs: 0 });
+  it('the end of the match, the last block, is reported as ended (signal, B44, B160)', () => {
+    const a = advance(begin(), T0 + min(55));
+    expect(a.ended.at(-1)).toBe('match');
+    expect(state(a.active, T0 + min(55))).toMatchObject({ finished: true, key: null, remainingMs: 0 });
+  });
+  it('during the match there is no next part (DAARNA "Training klaar", K43)', () => {
+    expect(state(begin(), T0 + min(41))).toMatchObject({ key: 'match', nextKey: null });
+  });
+  it('1 block: only the match, then finished (B162)', () => {
+    const one = training([]);
+    expect(state(begin(one), T0)).toMatchObject({ index: 0, key: 'match', nextKey: null });
+    expect(isOver(begin(one), T0 + min(15))).toBe(true);
   });
   it('just before the end it is not over', () => {
-    expect(isOver(begin(), T0 + min(60) - 1)).toBe(false);
-    expect(isOver(begin(), T0 + min(60))).toBe(true);
+    expect(isOver(begin(), T0 + min(55) - 1)).toBe(false);
+    expect(isOver(begin(), T0 + min(55))).toBe(true);
   });
   it('a stand that is days old and running is over (B100 case 2: no S12)', () => {
     expect(isOver(begin(), T0 + 3 * 24 * 3600 * 1000)).toBe(true);
@@ -184,7 +193,7 @@ describe('end of the training (case 4) and old stands (case 2)', () => {
   it('a stand that is days old but paused is, by the clock, not over', () => {
     const p = pause(begin(), T0 + min(5));
     expect(isOver(p, T0 + 3 * 24 * 3600 * 1000)).toBe(false);
-    expect(pause(advance(begin(), T0 + min(61)).active, T0 + min(61)).currentIndex).toBe(6);
+    expect(pause(advance(begin(), T0 + min(61)).active, T0 + min(61)).currentIndex).toBe(5);
   });
 });
 
@@ -197,8 +206,8 @@ describe('changeCount (B83, B93)', () => {
   it('start makes a copy: changing the training afterwards does not change the run', () => {
     const t = structuredClone(base);
     const a = start(t, [], 6, T0);
-    t.segments.block1.durationSeconds = 60;
-    expect(a.snapshot.segments.block1.durationSeconds).toBe(600);
+    t.blocks[0].durationSeconds = 60;
+    expect(a.snapshot.blocks[0].durationSeconds).toBe(600);
   });
 });
 

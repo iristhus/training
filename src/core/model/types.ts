@@ -86,48 +86,58 @@ export interface BundledCatalog {
   match: BundledMatch;
 }
 
-// ---------------------------------------------------------------- training (§3.2)
+// ---------------------------------------------------------------- training (§3.2, A14)
 
-export interface Duration {
-  durationSeconds: number; // step 60 s
-}
+/** An exercise block (FR-09): one exercise and its planned duration (step 60 s). */
 export interface Block {
-  durationSeconds: number; // step 60 s
+  durationSeconds: number;
   exerciseId: string;
 }
-/** One block of exactly 15 minutes, not adjustable, no halves, no swap signal (B73, B75, AC-44). */
+/** The match (FR-08): always the last block (B161); 15 min by default, adjustable per minute (B161, B162). */
 export interface Match {
-  durationSeconds: 900;
+  durationSeconds: number;
 }
-export const MATCH_SECONDS = 900;
 
 /**
- * Fixed order of FR-09 as a fixed structure: a wrong order cannot be represented (AC-11, R06).
- * W-02 (B139): 4 practice blocks, the match and the closing; no changeovers and no drink break.
+ * W-04 (B159–B162, A14): 0–5 exercise blocks and the match. The match is a separate field, so a training
+ * without a match, or with the match anywhere but last, cannot be represented (AC-11, AC-55, R06).
+ * The closing fell away (B160). n = blocks.length + 1 = the number of blocks the trainer chooses (1–6).
  */
-export interface Segments {
-  block1: Block;
-  block2: Block;
-  block3: Block;
-  block4: Block;
-  match: Match;
-  closing: Duration;
-}
-export type SegmentKey = keyof Segments;
-/** The order of FR-09 (B139); the only place it is written down. */
-export const SEGMENT_ORDER: readonly SegmentKey[] = ['block1', 'block2', 'block3', 'block4', 'match', 'closing'];
-export type BlockKey = 'block1' | 'block2' | 'block3' | 'block4';
-export const BLOCK_KEYS: readonly BlockKey[] = ['block1', 'block2', 'block3', 'block4'];
-
-/** Version of the stored training and active session; 2 since W-02 (B139). Older versions are discarded (§2.2). */
-export const TRAINING_SCHEMA = 2;
-
 export interface Training {
-  schemaVersion: 2; // B139
+  schemaVersion: 3;
   childCount: ChildCount; // FR-05
-  segments: Segments;
+  blocks: Block[];
+  match: Match;
   /** Local date and time, informative only. */
   createdAt: string;
+}
+
+/** Version of the stored training and active session; 3 since W-04 (B159). Schema 2 is converted (FR-22). */
+export const TRAINING_SCHEMA = 3;
+
+/** FR-05 (B160, B161): 1–6 blocks including the match; by default 4 = 3 exercise blocks + the match. */
+export const BLOCK_COUNT_MIN = 1;
+export const BLOCK_COUNT_MAX = 6;
+export const BLOCK_COUNT_DEFAULT = 4;
+
+/** Names of the parts of one training, in the order of FR-09: block1 … blockK, then the match. */
+export type BlockKey = `block${number}`;
+export type SegmentKey = BlockKey | 'match';
+export const blockKey = (index: number): BlockKey => `block${index + 1}`;
+export const blockIndex = (key: BlockKey): number => Number(key.slice(5)) - 1;
+export const isBlockKey = (key: string): key is BlockKey => /^block[1-9]$/.test(key);
+
+/** The order of FR-09 for this training: the exercise blocks, then the match (the only place it is derived). */
+export function segmentOrder(t: Pick<Training, 'blocks'>): SegmentKey[] {
+  return [...t.blocks.map((_, i) => blockKey(i)), 'match'];
+}
+/** The exercise block of a key, or null when the training has no such block. */
+export function blockOf(t: Pick<Training, 'blocks'>, key: BlockKey): Block | null {
+  return t.blocks[blockIndex(key)] ?? null;
+}
+/** Planned duration of a part (0 for a key the training does not have). */
+export function durationOfSegment(t: Pick<Training, 'blocks' | 'match'>, key: SegmentKey): number {
+  return key === 'match' ? t.match.durationSeconds : (blockOf(t, key)?.durationSeconds ?? 0);
 }
 
 // ---------------------------------------------------------------- device only (C6, §3.3)
@@ -144,14 +154,14 @@ export interface Settings {
 export type LastTraining = Training;
 
 export interface ActiveSession {
-  schemaVersion: 2; // B139
+  schemaVersion: 3; // B159
   /** Copy at "Start"; never changed. */
   snapshot: Training;
   /** Exercises used, plus the match, with their SVG text (R10). */
   exercises: (BundledExercise | BundledMatch)[];
   /** Leading during execution (S6, R06); only for that day (B83, B93). */
   countToday: ChildCount;
-  /** 0..5 in the order of FR-09 (B139); 6 = finished. */
+  /** 0..n − 1 in the order of FR-09 (segmentOrder); n = finished. */
   currentIndex: number;
   /** Epoch ms; moved forward by the pause length on resume. */
   segmentStartedAt: number;

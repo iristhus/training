@@ -3,7 +3,8 @@
 // thrown away; a failed write keeps the app working in memory and is reported once.
 import { STORAGE_PREFIX } from '../config';
 import type { ActiveSession, ChildCount, LastTraining, Settings, Training } from '../core/model/types';
-import { BLOCK_KEYS, SEGMENT_ORDER, TRAINING_SCHEMA } from '../core/model/types';
+import { BLOCK_COUNT_DEFAULT, BLOCK_COUNT_MAX, BLOCK_COUNT_MIN, TRAINING_SCHEMA } from '../core/model/types';
+import { activeSessionV2toV3, isActiveSessionV2, isTrainingV2, trainingV2toV3 } from '../core/model/migrate';
 import { DEFAULT_ROOM, isChildCount } from '../core/model/rules';
 
 export interface KeyValue {
@@ -32,7 +33,17 @@ export const KEYS = {
   active: `${STORAGE_PREFIX}:active`,
   /** B120: number for today chosen before "Start" (S6 via S2b); only valid on the same local date. */
   countToday: `${STORAGE_PREFIX}:countToday`,
+  /**
+   * B167: the last chosen number of blocks (1–6, incl. the match). A key of its own, like B120: a new
+   * required field in the settings would make every stored settings document invalid (§2.2).
+   */
+  blockCount: `${STORAGE_PREFIX}:blockCount`,
 } as const;
+
+export interface BlockCountDoc {
+  schemaVersion: 1;
+  count: number;
+}
 
 export interface CountToday {
   schemaVersion: 1;
@@ -78,14 +89,16 @@ export class AppStore {
   saveSettings(s: Settings): void {
     this.write(KEYS.settings, s);
   }
+  /** Schema 2 (before W-04) is converted and written back at once (FR-22, B159, AC-58). */
   loadLastTraining(): LastTraining | null {
-    return this.read(KEYS.lastTraining, isTraining);
+    return this.readMigrated(KEYS.lastTraining, isTraining, isTrainingV2, trainingV2toV3);
   }
   saveLastTraining(t: LastTraining): void {
     this.write(KEYS.lastTraining, t);
   }
+  /** A running training of schema 2 is converted too, so "Doorgaan waar je was?" keeps its stand (B163). */
   loadActive(): ActiveSession | null {
-    return this.read(KEYS.active, isActiveSession);
+    return this.readMigrated(KEYS.active, isActiveSession, isActiveSessionV2, activeSessionV2toV3);
   }
   saveActive(a: ActiveSession): void {
     this.write(KEYS.active, a);
@@ -108,6 +121,27 @@ export class AppStore {
   }
   clearCountToday(): void {
     this.remove(KEYS.countToday);
+  }
+  /** B167: the last chosen number of blocks; the first time 4 (FR-05, AC-54). */
+  loadBlockCount(): number {
+    return this.read(KEYS.blockCount, isBlockCountDoc)?.count ?? BLOCK_COUNT_DEFAULT;
+  }
+  saveBlockCount(count: number): void {
+    this.write(KEYS.blockCount, { schemaVersion: 1, count } satisfies BlockCountDoc);
+  }
+
+  /** read(), but an older document that `old` recognises is converted and stored in the new form. */
+  private readMigrated<T, O>(
+    key: string,
+    valid: (x: unknown) => x is T,
+    old: (x: unknown) => x is O,
+    convert: (o: O) => T,
+  ): T | null {
+    const current = this.read(key, (x: unknown): x is T | O => valid(x) || old(x));
+    if (current === null || valid(current)) return current as T | null;
+    const converted = convert(current as O);
+    this.write(key, converted);
+    return converted;
   }
 
   private read<T>(key: string, valid: (x: unknown) => x is T): T | null {
@@ -172,22 +206,31 @@ export function isSettings(x: unknown): x is Settings {
 }
 
 /**
- * Training of schemaVersion 2 (W-02, B139: blocks 1–4, match, closing). An older version is
- * "unknown" and is thrown away by read() (architectuur §2.2).
+ * Training of schemaVersion 3 (W-04, A14): 0–5 exercise blocks and the match. Schema 2 is converted
+ * (migrate.ts); anything older is "unknown" and is thrown away by read() (architectuur §2.2, AC-53).
  */
 export function isTraining(x: unknown): x is Training {
   if (
     !isObj(x) ||
     x.schemaVersion !== TRAINING_SCHEMA ||
     !isChildCount(x.childCount) ||
-    typeof x.createdAt !== 'string'
+    typeof x.createdAt !== 'string' ||
+    !isDur(x.match) ||
+    !Array.isArray(x.blocks) ||
+    x.blocks.length > BLOCK_COUNT_MAX - 1
   )
     return false;
-  const s = x.segments;
-  if (!isObj(s)) return false;
-  if (!SEGMENT_ORDER.every((k) => isDur(s[k]))) return false;
-  if (!BLOCK_KEYS.every((k) => typeof (s[k] as Record<string, unknown>).exerciseId === 'string')) return false;
-  return (s.match as Record<string, unknown>).durationSeconds === 900;
+  return x.blocks.every((b) => isDur(b) && typeof b.exerciseId === 'string' && b.exerciseId.length > 0);
+}
+
+export function isBlockCountDoc(x: unknown): x is BlockCountDoc {
+  return (
+    isObj(x) &&
+    x.schemaVersion === 1 &&
+    Number.isInteger(x.count) &&
+    (x.count as number) >= BLOCK_COUNT_MIN &&
+    (x.count as number) <= BLOCK_COUNT_MAX
+  );
 }
 
 export function isActiveSession(x: unknown): x is ActiveSession {

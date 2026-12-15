@@ -26,7 +26,7 @@ function toStart() {
       <p class="done-line">
         {{ X.doneOf(run.done.snapshot.createdAt, run.done.snapshot.childCount, run.done.countToday) }}
       </p>
-      <p class="sec">{{ T.donePlanned(mmss(totalSeconds(run.done.snapshot.segments)), run.done.skipped) }}</p>
+      <p class="sec">{{ T.donePlanned(mmss(totalSeconds(run.done.snapshot)), run.done.skipped) }}</p>
       <p class="sec done-kept">{{ T.doneKept(run.done.snapshot.childCount) }}</p>
     </main>
     <div class="ux-bottom">

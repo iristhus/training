@@ -4,7 +4,7 @@ import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { continueRunning, run, stopTraining } from '../run';
 import { nameOf, timer } from '../runView';
-import { SEGMENT_LABEL, timerText, X } from '../texts.nl';
+import { segmentLabel, timerText, X } from '../texts.nl';
 import AppIcon from '../components/AppIcon.vue';
 
 const router = useRouter();
@@ -26,7 +26,7 @@ const isBlockOrMatch = computed(() => key.value !== null && (key.value.startsWit
           }}</b>
         </p>
         <p class="continue-line">
-          {{ X.nowPrefix }} <b>{{ X.nowLine(SEGMENT_LABEL[key], isBlockOrMatch ? nameOf(key) : null) }}</b>
+          {{ X.nowPrefix }} <b>{{ X.nowLine(segmentLabel(key), isBlockOrMatch ? nameOf(key) : null) }}</b>
         </p>
         <p class="continue-time" data-testid="remaining">{{ timerText(timer.remainingMs) }}</p>
         <p class="sec">{{ timer.paused ? X.isPaused : X.ranOn }}</p>

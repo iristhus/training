@@ -5,14 +5,14 @@
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { check, findingsFor, matchSetup } from '../../core/check/check';
-import { CHILD_COUNTS, SEGMENT_ORDER, type BundledExercise, type SegmentKey } from '../../core/model/types';
+import { CHILD_COUNTS, segmentOrder, type BundledExercise, type SegmentKey } from '../../core/model/types';
 import SketchSvg from '../components/SketchSvg.vue';
 import SketchLegend from '../components/SketchLegend.vue';
 import AppIcon from '../components/AppIcon.vue';
 import { app } from '../state';
 import { run } from '../run';
 import { durationOf, exerciseOf, matchOf, nameOf, setupToday, timer } from '../runView';
-import { equipmentLine, field, findingAtSegment, mmss, SEGMENT_LABEL, T, timerText, X } from '../texts.nl';
+import { equipmentLine, field, findingAtSegment, segmentLabel, timerText, X } from '../texts.nl';
 
 const router = useRouter();
 const route = useRoute();
@@ -28,8 +28,9 @@ const current = computed<SegmentKey | null>(() => timer.value?.key ?? null);
 const key = computed<SegmentKey | null>(() => {
   const asked = route.params.segment as string | undefined;
   const c = current.value;
-  if (!asked || !c || !(SEGMENT_ORDER as readonly string[]).includes(asked)) return c;
-  return SEGMENT_ORDER.indexOf(asked as SegmentKey) >= SEGMENT_ORDER.indexOf(c) ? (asked as SegmentKey) : c;
+  const order = run.active ? segmentOrder(run.active.snapshot) : [];
+  if (!asked || !c || !(order as readonly string[]).includes(asked)) return c;
+  return order.indexOf(asked as SegmentKey) >= order.indexOf(c) ? (asked as SegmentKey) : c;
 });
 const isNext = computed(() => key.value !== null && key.value !== current.value);
 const isBlock = computed(() => key.value !== null && key.value.startsWith('block'));
@@ -44,7 +45,8 @@ const blockWarnings = computed(() => {
   if (!a || !m || !key.value) return [];
   const exercises = a.exercises.filter((e) => e.kind === 'exercise') as BundledExercise[];
   const f = check(a.snapshot, app.settings.room, a.countToday, { exercises, match: m });
-  return findingsFor(f, key.value).filter((x) => x.level === 'warning');
+  // K42 (ontwerp v6): W3 (match shorter than 15 min) is not on S10; the duration is in the header already.
+  return findingsFor(f, key.value).filter((x) => x.level === 'warning' && x.code !== 'W3');
 });
 const minutesOf = (sec: number) => Math.round(sec / 60);
 /** K34: the two-line header, "Nu"/"Daarna" over the segment. */
@@ -53,7 +55,7 @@ const headTitle = computed(() =>
     ? ''
     : key.value === 'match'
       ? X.matchSheetHeader
-      : X.sheetHeader(SEGMENT_LABEL[key.value], minutesOf(durationOf(key.value))),
+      : X.sheetHeader(segmentLabel(key.value), minutesOf(durationOf(key.value))),
 );
 </script>
 
@@ -145,16 +147,6 @@ const headTitle = computed(() =>
       /></a>
     </main>
 
-    <!-- Closing: name and duration only (B53) -->
-    <main v-else class="sheet-body" data-sheet="simple">
-      <p class="sheet-name">{{ SEGMENT_LABEL[key] }} · {{ mmss(durationOf(key)) }}</p>
-      <p v-if="timer.nextKey">
-        <b>{{ X.thenLabel }}</b> {{ SEGMENT_LABEL[timer.nextKey] }} · {{ mmss(durationOf(timer.nextKey)) }}
-      </p>
-      <!-- B128 point 13: at the closing, as DAARNA in the timer (B105) -->
-      <p v-else>
-        <b>{{ X.thenLabel }}</b> {{ T.nextIsEnd }}
-      </p>
-    </main>
+    <!-- The closing and its simple sheet fell away (B160, AC-57). -->
   </div>
 </template>

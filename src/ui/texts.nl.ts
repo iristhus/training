@@ -16,28 +16,24 @@ export const field = (f: FieldSize) => `${f.length} x ${f.width} m`;
 export const room = (r: FieldSize) => `${r.width} x ${r.length} m`;
 const fields = (fs: FieldSize[]) => fs.map(field).join(' of ');
 
-export const SEGMENT_LABEL: { readonly [K in SegmentKey]: string } = {
-  block1: 'Blok 1',
-  block2: 'Blok 2',
-  block3: 'Blok 3',
-  block4: 'Blok 4',
-  match: 'Partij',
-  closing: 'Afsluiting',
-};
+/** "Blok 2" or "Partij" (W-04: the number of exercise blocks varies, B161; no closing, B160). */
+export function segmentLabel(key: SegmentKey): string {
+  return key === 'match' ? 'Partij' : `Blok ${key.slice(5)}`;
+}
 
 /** Line in the summary at the top (S4, K07): what deviates and which requirement. */
 export function findingSummary(f: Finding): string {
   switch (f.code) {
-    case 'W1':
-      return `Totaal ${mmss(f.totalSeconds)} min (eis: 60 min)`;
+    case 'W3':
+      return `Partij: ${mmss(f.durationSeconds)} min (eis: partij ≥ 15 min)`;
     case 'W4':
-      return `${SEGMENT_LABEL[f.segment]}: ${mmss(f.durationSeconds)} min (eis: blok ≤ 10 min)`;
+      return `${segmentLabel(f.segment)}: ${mmss(f.durationSeconds)} min (eis: blok ≤ 10 min)`;
     case 'W5':
-      return `${SEGMENT_LABEL[f.segment]}: voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
+      return `${segmentLabel(f.segment)}: voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
     case 'W7':
       return f.segment === 'match'
         ? `Partijveld ${fields(f.fields)} past niet in je ruimte van ${room(f.room)} (eis: past in je ruimte)`
-        : `${SEGMENT_LABEL[f.segment]}: veld ${fields(f.fields)} past niet in je ruimte van ${room(f.room)} (eis: past in je ruimte)`;
+        : `${segmentLabel(f.segment)}: veld ${fields(f.fields)} past niet in je ruimte van ${room(f.room)} (eis: past in je ruimte)`;
     default:
       return findingAtSegment(f);
   }
@@ -46,8 +42,8 @@ export function findingSummary(f: Finding): string {
 /** The same finding at the segment itself (S4, K07; S3 for the info lines). */
 export function findingAtSegment(f: Finding): string {
   switch (f.code) {
-    case 'W1':
-      return `Totaal ${mmss(f.totalSeconds)} min (eis: 60 min)`;
+    case 'W3':
+      return 'Korter dan 15 min (eis: partij ≥ 15 min)';
     case 'W4':
       return 'Meer dan 10 min (eis: blok ≤ 10 min)';
     case 'W5':
@@ -88,7 +84,7 @@ export const T = {
   // S2 start screen
   howMany: 'Hoeveel kinderen zijn er?',
   onlyFourToEight: 'Alleen 4 t/m 8.',
-  makeProposal: 'Maak voorstel',
+  makeProposal: 'Maak training',
   roomLine: (r: FieldSize) => `Ruimte ${room(r)}`,
   change: 'wijzig',
   lastWillAppear: 'Je laatst gemaakte training verschijnt hier, zodat je hem op het veld met één tik start.',
@@ -99,7 +95,7 @@ export const T = {
   adjust: 'Aanpassen',
   count: 'Aantal',
   orMakeNew: 'Of maak een nieuwe training',
-  chooseCountFirst: 'Kies eerst het aantal kinderen. Een nieuw voorstel vervangt de training hierboven.',
+  chooseCountFirst: 'Kies eerst het aantal kinderen. Een nieuwe training vervangt die hierboven.',
   matchShort: (a: number, b: number) => `Partij ${a} tegen ${b}`,
   storageFailed: 'Instellingen worden op deze telefoon niet onthouden.',
   // B134 (V8-1): a training runs while the trainer is on the start screen (e.g. after the browser's back button).
@@ -109,22 +105,41 @@ export const T = {
   // S2c confirmation (K09)
   confirmTitle: 'Nieuwe training maken?',
   confirmText: (createdAt: string, oldCount: number, newCount: number) =>
-    `Je training van ${shortDate(createdAt)} (${oldCount} kinderen) wordt vervangen door een nieuw voorstel voor ${newCount} kinderen. Dat kun je niet ongedaan maken.`,
-  confirmYes: 'Ja, maak nieuw voorstel',
+    `Je training van ${shortDate(createdAt)} (${oldCount} kinderen) wordt vervangen door een nieuwe training voor ${newCount} kinderen. Dat kun je niet ongedaan maken.`,
+  confirmYes: 'Ja, maak nieuwe training',
   confirmNo: 'Nee, houd mijn training',
 
   // S3 proposal
-  proposal: 'Voorstel',
+  proposal: 'Training',
+  /** aria-label of the back button in S3-T2 (B159). */
+  backToTraining: 'Terug naar training',
   /** B153 point 1, ontwerp v5 S3-T1a: the hint at the bottom while the rest of the proposal is below. */
-  scrollHint: 'verder: partij · afsluiting · totaal · nieuw voorstel',
+  scrollHint: 'verder: partij · totaal · nieuwe training',
   children: 'kinderen',
-  timeBarLabel: 'Verdeling van de 60 minuten',
+  /** ontwerp v6: "Verdeling van 45 minuten: blok 1 tot 3 elk 10, partij 15". */
+  timeBarLabel: (blockMinutes: number[], matchMinutes: number) => {
+    const total = blockMinutes.reduce((a, b) => a + b, matchMinutes);
+    const k = blockMinutes.length;
+    const same = k > 0 && blockMinutes.every((m) => m === blockMinutes[0]);
+    const blocks =
+      k === 0
+        ? 'alleen de partij'
+        : same && k > 1
+          ? `blok 1 tot ${k} elk ${blockMinutes[0]}`
+          : blockMinutes.map((m, i) => `blok ${i + 1} ${m}`).join(', ');
+    return `Verdeling van ${total} minuten: ${blocks}, ${k === 0 ? '' : 'partij '}${matchMinutes}`;
+  },
   replace: 'Vervang',
-  matchFixed: 'vast',
   matchLine: (name: string, a: number, b: number, f: FieldSize) => `${name} · ${a} tegen ${b} · ${field(f)}`,
-  matchNote: 'Eén blok van 15 min, zonder pauze; niet aan te passen of te vervangen.',
+  // K41 (ontwerp v6): the block stepper in S3 and the line under it; also the S2b line.
+  blocksTitle: 'Blokken',
+  blockFewer: '1 blok minder',
+  blockMore: '1 blok meer',
+  blocksMeaning: (n: number, total: string) =>
+    n <= 1 ? `alleen de partij · ${total}` : `${n - 1} ${n - 1 === 1 ? 'oefening' : 'oefeningen'} + partij · ${total}`,
+  blocksLine: (n: number, total: string) => `${n} ${n === 1 ? 'blok' : 'blokken'} · ${total}`,
   total: 'Totaal',
-  newProposal: 'Nieuw voorstel',
+  newProposal: 'Nieuwe training',
   restoreStandard: 'Herstel standaardverdeling',
   shorter: '1 minuut korter',
   longer: '1 minuut langer',
@@ -145,7 +160,7 @@ export const T = {
   equipmentLabel: 'Materiaal',
 
   // S3-M no proposal (K30)
-  noProposalTitle: 'Geen voorstel mogelijk',
+  noProposalTitle: 'Geen training mogelijk',
   noRoom: (r: FieldSize) => `Er is geen oefening die past in je ruimte van ${room(r)}.`,
   smallest: (f: FieldSize) => `De kleinste oefening in de app vraagt ${field(f)}.`,
   // Count variant (B82, B93): wording from the approved design v3 (note at S3), confirmed by the PM.
@@ -187,7 +202,7 @@ export const T = {
 
   // "Er loopt nog een training" (B92, B105; teksten-bouwfase.md §2): S2c pattern at "Start" (step 8).
   // Only at "Start" until F4-04 is decided; the dialog takes its texts from here, so adding it
-  // to "Maak voorstel" later is a matter of calling the same dialog.
+  // to "Maak training" later is a matter of calling the same dialog.
   runningTitle: 'Er loopt nog een training',
   runningTraining: (createdAt: string, count: number, countToday: number) =>
     `Training van ${shortDate(createdAt)} · ${count} kinderen${countToday !== count ? ` · vandaag ${countToday}` : ''}`,
@@ -308,7 +323,6 @@ export const X = {
   tableTeamsCell: (a: number, b: number, tip: boolean) => `${a} – ${b}${tip ? ' · tip wissel' : ''}`,
   shortGamesLabel: 'Let op:',
   shortGamesText: 'de bron raadt korte potjes van ca. 3 min aan, met steeds nieuwe teams.',
-  thenLabel: 'Daarna:',
 
   // legend of the sketch symbols (S9, S10)
   legend: {

@@ -4,7 +4,7 @@
 import { computed } from 'vue';
 import { continueRunning, run, stopAndStartAgain } from '../run';
 import { nameOf, timer } from '../runView';
-import { SEGMENT_LABEL, T, timerText } from '../texts.nl';
+import { segmentLabel, T, timerText } from '../texts.nl';
 
 const lines = computed(() => {
   const a = run.active;
@@ -13,7 +13,7 @@ const lines = computed(() => {
   const name = t.key.startsWith('block') || t.key === 'match' ? nameOf(t.key) : null;
   return {
     training: T.runningTraining(a.snapshot.createdAt, a.snapshot.childCount, a.countToday),
-    now: T.runningNow(SEGMENT_LABEL[t.key], name, timerText(t.remainingMs)),
+    now: T.runningNow(segmentLabel(t.key), name, timerText(t.remainingMs)),
   };
 });
 </script>

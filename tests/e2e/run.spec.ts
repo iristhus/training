@@ -8,20 +8,20 @@ const PREFIX = 'o7:/training/';
 const MIN = 60_000;
 const T0 = new Date('2026-12-15T18:00:00');
 
-/** A known training (B139): Alfa, Echo (source 15 min, FR-11), Charlie, India; standard distribution. */
+/**
+ * A known schema 3 training (W-04): 4 exercise blocks (Alfa, Echo, Charlie, India) of 10 min and the match
+ * of 15 min as the last block; 5 blocks, 55 min, no closing. The match starts at 40 min, as before.
+ */
 function training(childCount: number) {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     childCount,
     createdAt: '2026-12-14 18:40',
-    segments: {
-      block1: { durationSeconds: 600, exerciseId: 'fx-alfa' },
-      block2: { durationSeconds: 600, exerciseId: 'fx-echo' },
-      block3: { durationSeconds: 600, exerciseId: 'fx-charlie' },
-      block4: { durationSeconds: 600, exerciseId: 'fx-india' },
-      match: { durationSeconds: 900 },
-      closing: { durationSeconds: 300 },
-    },
+    blocks: ['fx-alfa', 'fx-echo', 'fx-charlie', 'fx-india'].map((exerciseId) => ({
+      exerciseId,
+      durationSeconds: 600,
+    })),
+    match: { durationSeconds: 900 },
   };
 }
 
@@ -154,7 +154,7 @@ test('AC-33: counts down, automatically on with a signal, pause/resume, "Volgend
   await startRun(page);
   await expect(nowLabel(page)).toHaveText('Nu · Blok 1');
   await expect(remaining(page)).toHaveText('10:00');
-  await expect(page.locator('.ux-progress-wrap')).toContainText('Onderdeel 1 van 6 · nog 60:00'); // B139
+  await expect(page.locator('.ux-progress-wrap')).toContainText('Onderdeel 1 van 5 · nog 55:00'); // K43, B160
   await expect(page.getByTestId('next')).toContainText('Daarna · Blok 2 · 10:00');
   await page.clock.runFor(3 * MIN);
   await expect(remaining(page)).toHaveText('07:00');
@@ -191,11 +191,13 @@ test('AC-04, AC-33, B75: the match is one block of 15:00, no signal at 7:30, a s
   await page.clock.runFor(7 * MIN + 31_000);
   await expect(remaining(page)).toHaveText('07:29');
   expect(await signals(page)).toEqual(before);
+  // K43 (ontwerp v6): the match is the last block: "daarna klaar", DAARNA "Training klaar" (not tappable)
+  await expect(page.locator('.now-sub')).toHaveText('van 15:00 · daarna klaar');
+  await expect(page.getByTestId('next')).toHaveText(/Daarna\s*Training klaar/);
   await page.clock.runFor(7 * MIN + 29_000);
-  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
+  // AC-57: after the match the training is over, with the signal (B44); no closing follows
+  await expect(page).toHaveURL(/#\/klaar$/);
   expect((await signals(page)).vibrations).toBe(before.vibrations + 1);
-  await expect(page.locator('.now-sub')).toHaveText('van 5:00 · daarna klaar');
-  await expect(page.getByTestId('next')).toContainText('Training klaar');
 });
 
 test('B44: only the channel that is on; B63: nothing while hidden, nothing replayed afterwards', async ({ page }) => {
@@ -251,7 +253,7 @@ test('B100, B105: the training ends while the app is hidden → silently to the 
 }) => {
   await setup(page);
   await startRun(page);
-  await page.clock.runFor(59 * MIN);
+  await page.clock.runFor(54 * MIN); // the training lasts 55 min (4 x 10 + 15, no closing)
   const before = await signals(page);
   await setHidden(page, true);
   await page.clock.runFor(2 * MIN);
@@ -278,10 +280,10 @@ test('AC-42, B83, B93: number changed to 7 on the field; after finishing the tra
   await page.getByRole('button', { name: 'Klaar' }).click();
   await page.clock.runFor(40 * MIN + 500);
   await expect(page.locator('.now-name')).toHaveText('4 tegen 3'); // the match follows 7 (B83)
-  await page.clock.runFor(20 * MIN);
+  await page.clock.runFor(15 * MIN);
   await expect(page).toHaveURL(/#\/klaar$/);
   await expect(page.locator('.done-body')).toContainText('Training van ma 14-12 · vandaag 7 kinderen');
-  await expect(page.locator('.done-body')).toContainText('Gepland 60:00');
+  await expect(page.locator('.done-body')).toContainText('Gepland 55:00'); // the sum of the blocks (B160)
   await expect(page.locator('.done-body')).toContainText(
     'Deze training blijft op je telefoon staan, voor 6 kinderen, tot je een nieuwe maakt.',
   );
@@ -292,14 +294,16 @@ test('AC-42, B83, B93: number changed to 7 on the field; after finishing the tra
   await expect(page.locator('.card-last')).toContainText('Gemaakt op ma 14-12 · 6 kinderen');
 });
 
-test('S11b: skipped segments are counted (K13); "Volgende" on the closing can be undone', async ({ page }) => {
+test('S11b: skipped segments are counted (K13); "Volgende" on the match, the last block, can be undone', async ({
+  page,
+}) => {
   await setup(page);
   await startRun(page);
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page).toHaveURL(/#\/klaar$/);
-  await expect(page.locator('.done-body')).toContainText('Gepland 60:00 · 6 onderdelen overgeslagen');
+  await expect(page.locator('.done-body')).toContainText('Gepland 55:00 · 5 onderdelen overgeslagen');
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
+  await expect(nowLabel(page)).toHaveText('Nu · Partij');
 });
 
 test('B105: "Er loopt nog een training" at "Start" in an old tab; "Nee" continues, "Ja" restarts', async ({
@@ -329,7 +333,7 @@ test('B105: "Er loopt nog een training" at "Start" in an old tab; "Nee" continue
   await expect(old.getByTestId('remaining')).toHaveText('10:00');
 });
 
-test('AC-34, FR-20: the cheat sheet per type of segment (blocks, match, closing)', async ({ page }) => {
+test('AC-34, FR-20: the cheat sheet per type of segment (blocks, match); no closing (AC-57)', async ({ page }) => {
   await setup(page, { count: 5 });
   await startRun(page);
   const sheet = page.locator('.sheet-body');
@@ -370,32 +374,29 @@ test('AC-34, FR-20: the cheat sheet per type of segment (blocks, match, closing)
   await back();
 
   await page.clock.runFor(15 * MIN);
-  await open(); // closing: name and duration (B53), then "Training klaar" (B105)
-  await expect(sheet).toHaveAttribute('data-sheet', 'simple');
-  await expect(sheet).toContainText('Afsluiting · 5:00');
-  await expect(sheet).toContainText('Daarna: Training klaar');
+  await expect(page).toHaveURL(/#\/klaar$/); // AC-57: after the match the training is over, no closing sheet
 });
 
-test('AC-51 (B139, B140): blocks 1–4, match, closing; no changeover or drink break; no "zet klaar" and no drink tip', async ({
+test('AC-51, AC-57 (B139, B140, B160): the exercise blocks, then the match; no closing, changeover or drink break', async ({
   page,
 }) => {
   await setup(page, { count: 6 });
   await startRun(page);
   const seen: string[] = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     seen.push((await nowLabel(page).textContent())!.trim()); // capitals are CSS (Kalklijn)
     await page.getByRole('link', { name: /^Spiekbrief/ }).click();
     const text = await page.locator('.ux-screen').innerText();
-    expect(text).not.toMatch(/zet klaar|ombouw|drink/i);
+    expect(text).not.toMatch(/zet klaar|ombouw|drink|afsluiting/i);
     await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
-    expect(await page.locator('.ux-screen').innerText()).not.toMatch(/ombouw|drink/i);
+    expect(await page.locator('.ux-screen').innerText()).not.toMatch(/ombouw|drink|afsluiting/i);
     await page.getByRole('button', { name: 'Volgende' }).click();
   }
-  expect(seen).toEqual(['Nu · Blok 1', 'Nu · Blok 2', 'Nu · Blok 3', 'Nu · Blok 4', 'Nu · Partij', 'Nu · Afsluiting']);
+  expect(seen).toEqual(['Nu · Blok 1', 'Nu · Blok 2', 'Nu · Blok 3', 'Nu · Blok 4', 'Nu · Partij']);
   await expect(page).toHaveURL(/#\/klaar$/);
 });
 
-test('AC-52 (B142, B150): DAARNA opens the cheat sheet of the next segment at every transition; not during match and closing', async ({
+test('AC-52 (B142, B150, K43): DAARNA opens the cheat sheet of the next segment at every transition; not during the match', async ({
   page,
 }) => {
   await setup(page, { count: 5 });
@@ -433,12 +434,8 @@ test('AC-52 (B142, B150): DAARNA opens the cheat sheet of the next segment at ev
     await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
     await page.clock.runFor(10 * MIN);
   }
-  // during the match: DAARNA = closing, not tappable; during the closing: "Training klaar", not tappable
+  // during the match, the last block: DAARNA "Training klaar", not tappable (K43, B150)
   await expect(nowLabel(page)).toHaveText('Nu · Partij');
-  await expect(next).toHaveText(/Daarna\s*Afsluiting · 5:00/);
-  await expect(page.locator('a[data-testid="next"]')).toHaveCount(0);
-  await page.clock.runFor(15 * MIN);
-  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
   await expect(next).toHaveText(/Daarna\s*Training klaar/);
   await expect(page.locator('a[data-testid="next"]')).toHaveCount(0);
 });
@@ -512,7 +509,7 @@ test('AC-36, K20: controls >= 56 px, main buttons 72 px in S6–S12', async ({ p
   await page.reload();
   await check('S12', ['Doorgaan']);
   await page.getByRole('button', { name: 'Doorgaan' }).click();
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Volgende' }).click(); // 5 blocks (W-04)
   await check('S11b', ['Naar het startscherm']);
 });
 
@@ -541,7 +538,7 @@ test('AC-36, B144: contrast in both themes (axe-core), whole app', async ({ page
     await page.reload();
     await axe('S12');
     await page.getByRole('button', { name: 'Doorgaan' }).click();
-    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+    await page.getByRole('button', { name: 'Volgende' }).click(); // the match is the last block (B160)
     await axe('S11b');
     await page.getByRole('button', { name: 'Naar het startscherm' }).click();
   }
@@ -599,11 +596,11 @@ test('NFR-08, AC-37 (browser side): wake lock held from Start, again after hidde
   await page.getByRole('button', { name: 'Pauze' }).click(); // also held while paused (§5.1)
   expect((await wakeLock(page)).held).toBe(true);
   await page.getByRole('button', { name: 'Hervat' }).click();
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Volgende' }).click(); // 5 blocks (W-04)
   await expect(page).toHaveURL(/#\/klaar$/);
   expect((await wakeLock(page)).held).toBe(false); // released on finish
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
+  await expect(nowLabel(page)).toHaveText('Nu · Partij');
   expect((await wakeLock(page)).held).toBe(true); // held again after undo
   await page.getByRole('link', { name: /Instellingen/ }).click();
   await page.getByRole('button', { name: 'Stop training' }).click();
@@ -623,8 +620,8 @@ test('B83: number for today chosen before the start; S2b check and match follow 
   await expect(page.locator('.card-last')).toContainText('Gemaakt op ma 14-12 · 6 kinderen · vandaag 7');
   await expect(page.locator('.card-last')).toContainText('Partij 4 tegen 3');
   await page.getByRole('button', { name: '5', exact: true }).click();
-  await page.getByRole('button', { name: 'Maak voorstel' }).click();
-  await page.getByRole('button', { name: 'Ja, maak nieuw voorstel' }).click();
+  await page.getByRole('button', { name: 'Maak training' }).click();
+  await page.getByRole('button', { name: 'Ja, maak nieuwe training' }).click();
   await page.getByTestId('start').click();
   await expect(page.locator('.now-label')).toBeVisible();
   await page.getByRole('link', { name: /Instellingen/ }).click();
@@ -635,7 +632,7 @@ test('B81, B93, AC-34: a pole that is only a marker shows as "hoedje" on the che
   await setup(page);
   await page.evaluate((p) => {
     const t = JSON.parse(localStorage.getItem(`${p}:lastTraining`)!);
-    t.segments.block1.exerciseId = 'fx-hotel';
+    t.blocks[0].exerciseId = 'fx-hotel';
     localStorage.setItem(`${p}:lastTraining`, JSON.stringify(t));
   }, PREFIX);
   await page.reload();
@@ -679,7 +676,7 @@ test('AC-35, AC-40: no input fields and no English default texts in S6–S12', a
   await page.reload();
   await scan('S12');
   await page.getByRole('button', { name: 'Doorgaan' }).click();
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+  await page.getByRole('button', { name: 'Volgende' }).click(); // the match is the last block (B160)
   await scan('S11b');
 });
 
@@ -708,7 +705,7 @@ test('B120: the number for today survives a reload before the start, not another
   await page.getByRole('button', { name: '8', exact: true }).click();
   await page.getByRole('button', { name: 'Klaar' }).click();
   await startRun(page);
-  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Volgende' }).click(); // 5 blocks (W-04)
   await page.getByRole('button', { name: 'Naar het startscherm' }).click();
   expect(await key()).toBeNull();
   await expect(page.locator('.card-last')).not.toContainText('vandaag');
@@ -751,7 +748,7 @@ test('B128 points 1, 2, 4, 6: worst case on the timer: two status lines, sound b
   await setup(page, { worst: true });
   await page.evaluate((p) => {
     const t = JSON.parse(localStorage.getItem(`${p}:lastTraining`)!);
-    t.segments.block2.exerciseId = 'fx-hotel'; // longest name in the fixture
+    t.blocks[1].exerciseId = 'fx-hotel'; // longest name in the fixture
     localStorage.setItem(`${p}:lastTraining`, JSON.stringify(t));
   }, PREFIX);
   await page.reload();
@@ -865,4 +862,80 @@ test('B153 points 2, 3, B155 (ontwerp v5): S6 header on two lines; S7c help text
   );
   await expect(page.locator('.ux-body')).not.toContainText('onthouden');
   await expect(page.locator('.uhead .head-time')).toHaveText(/^\d\d:\d\d$/); // B155: kept
+});
+
+/**
+ * Rewrites the stored running training into schema 2 (as before W-04), with the closing after the match,
+ * and opens the app again. First to a static file of the same origin: there no app runs, so the running
+ * app has saved its state on pagehide and cannot overwrite the rewrite.
+ */
+async function reopenAsSchema2(page: Page, currentIndex?: number) {
+  await page.goto(appUrl() + 'assets/OFL.txt');
+  await page.evaluate(
+    ({ p, index }) => {
+      const a = JSON.parse(localStorage.getItem(`${p}:active`)!);
+      const b = a.snapshot.blocks;
+      a.schemaVersion = 2;
+      if (index !== null) a.currentIndex = index;
+      a.snapshot = {
+        schemaVersion: 2,
+        childCount: a.snapshot.childCount,
+        createdAt: a.snapshot.createdAt,
+        segments: {
+          block1: b[0],
+          block2: b[1],
+          block3: b[2],
+          block4: b[3],
+          match: a.snapshot.match,
+          closing: { durationSeconds: 300 },
+        },
+      };
+      localStorage.setItem(`${p}:active`, JSON.stringify(a));
+    },
+    { p: PREFIX, index: currentIndex ?? null },
+  );
+  await page.goto(appUrl());
+}
+
+test('AC-58, B163: a running training of schema 2 → "Doorgaan waar je was?" with the right stand, 5 blocks', async ({
+  page,
+}) => {
+  await setup(page);
+  await startRun(page);
+  await page.clock.runFor(13 * MIN); // block 2, 7:00 left
+  await page.getByRole('button', { name: 'Pauze' }).click();
+  await reopenAsSchema2(page);
+  await expect(page).toHaveURL(/#\/doorgaan$/);
+  await expect(page.locator('.continue-body')).toContainText('Nu: Blok 2 · Testvorm Echo (bron 15 min)');
+  await expect(remaining(page)).toHaveText('07:00');
+  const stored = await page.evaluate((p) => JSON.parse(localStorage.getItem(`${p}:active`)!), PREFIX);
+  expect(stored).toMatchObject({ schemaVersion: 3, currentIndex: 1 }); // converted and written back
+  expect(stored.snapshot.blocks).toHaveLength(4);
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
+  await expect(page.locator('.ux-progress-wrap')).toContainText('Onderdeel 2 van 5'); // no closing
+});
+
+test('AC-58, B163: a running training of schema 2 in the match goes on; the match is the last block', async ({
+  page,
+}) => {
+  await setup(page);
+  await startRun(page);
+  await page.clock.runFor(45 * MIN); // 5 min into the match
+  await page.getByRole('button', { name: 'Pauze' }).click();
+  await reopenAsSchema2(page);
+  await expect(page.locator('.continue-body')).toContainText('Nu: Partij · 3 tegen 3');
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
+  await expect(page.getByTestId('next')).toHaveText(/Daarna\s*Training klaar/);
+});
+
+test('AC-58, B163: a running training of schema 2 in the closing is finished: start screen, no S12', async ({
+  page,
+}) => {
+  await setup(page);
+  await startRun(page);
+  await page.clock.runFor(45 * MIN);
+  await page.getByRole('button', { name: 'Pauze' }).click();
+  await reopenAsSchema2(page, 5); // the closing of schema 2
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByRole('heading', { name: 'Doorgaan waar je was?' })).toHaveCount(0);
 });

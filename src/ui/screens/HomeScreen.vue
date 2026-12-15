@@ -3,8 +3,8 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ChildCount } from '../../core/model/types';
-import { BLOCK_KEYS } from '../../core/model/types';
 import { matchSetup } from '../../core/check/check';
+import { totalSeconds } from '../../core/model/rules';
 import ChildCountPicker from '../components/ChildCountPicker.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import StorageNotice from '../components/StorageNotice.vue';
@@ -29,14 +29,15 @@ const today = computed(() => (last.value ? (app.pendingCount ?? last.value.child
 const warningList = computed(() =>
   last.value && today.value ? warnings(check(last.value, app.settings.room, today.value, catalog)) : [],
 );
-/** Ontwerp v5 S2b (K27): the four exercises and the match as a numbered list. */
+const totalMinutes = computed(() => (last.value ? Math.round(totalSeconds(last.value) / 60) : 0));
+/** Ontwerp v6 S2b (K27): the exercises (0–5) and the match last, as a numbered list. */
 const summary = computed(() => {
   const t = last.value;
   if (!t) return [];
-  const names = BLOCK_KEYS.map((k, i) => ({
+  const names = t.blocks.map((b, i) => ({
     nr: String(i + 1),
     match: false,
-    name: exerciseById(t.segments[k].exerciseId)?.name ?? T.notInCatalogName,
+    name: exerciseById(b.exerciseId)?.name ?? T.notInCatalogName,
   }));
   const s = matchSetup(catalog.match, today.value ?? t.childCount);
   return [...names, { nr: 'P', match: true, name: T.matchShort(s.teamA, s.teamB) }];
@@ -57,7 +58,7 @@ function onMake() {
 function make() {
   confirming.value = false;
   if (chosen.value === null) return;
-  router.push(propose(chosen.value) ? '/voorstel' : '/geen-voorstel');
+  router.push(propose(chosen.value) ? '/training' : '/geen-training');
 }
 </script>
 
@@ -80,6 +81,8 @@ function make() {
       <section v-if="last" class="card card-last" aria-labelledby="last-title">
         <p id="last-title" class="eyebrow">{{ T.lastTraining }}</p>
         <p class="ttl last-made">{{ T.madeOn(last.createdAt, last.childCount, app.pendingCount) }}</p>
+        <!-- ontwerp v6 S2b (B160): the number of blocks and the total duration -->
+        <p class="hint" data-testid="last-blocks">{{ T.blocksLine(last.blocks.length + 1, `${totalMinutes} min`) }}</p>
         <ol class="ex" data-testid="last-list">
           <li v-for="item in summary" :key="item.nr">
             <i class="nr" :class="{ km: item.match }" aria-hidden="true">{{ item.nr }}</i><span>{{ item.name }}</span>
@@ -93,7 +96,7 @@ function make() {
           <AppIcon name="play" :size="22" />{{ T.start }}
         </button>
         <div class="row-2">
-          <RouterLink class="btn" to="/voorstel">{{ T.adjust }}</RouterLink>
+          <RouterLink class="btn" to="/training">{{ T.adjust }}</RouterLink>
           <RouterLink class="btn" to="/uitvoeren/aantal">{{ T.count }}</RouterLink>
         </div>
       </section>

@@ -18,14 +18,14 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeScreen },
     { path: '/instellingen', name: 'settings', component: SettingsScreen },
-    { path: '/voorstel', name: 'proposal', component: ProposalScreen },
-    { path: '/voorstel/vervang/:block(block1|block2|block3|block4)', name: 'replace', component: ReplaceScreen },
-    { path: '/geen-voorstel', name: 'no-proposal', component: NoProposalScreen },
+    { path: '/training', name: 'proposal', component: ProposalScreen },
+    { path: '/training/vervang/:block(block[1-5])', name: 'replace', component: ReplaceScreen },
+    { path: '/geen-training', name: 'no-proposal', component: NoProposalScreen },
     // Execution mode S6–S12: the theme applies here (B86).
     { path: '/uitvoeren', name: 'run', component: TimerScreen, meta: { execution: true } },
     // B142: /uitvoeren/spiekbrief/<segment> = the cheat sheet of the next segment via DAARNA.
     {
-      path: '/uitvoeren/spiekbrief/:segment(block1|block2|block3|block4|match)?',
+      path: '/uitvoeren/spiekbrief/:segment(block[1-5]|match)?',
       name: 'cheat-sheet',
       component: CheatSheetScreen,
       meta: { execution: true },
@@ -34,6 +34,8 @@ export const router = createRouter({
     { path: '/uitvoeren/aantal', name: 'count-today', component: CountScreen, meta: { execution: true } },
     { path: '/klaar', name: 'done', component: DoneScreen, meta: { execution: true } },
     { path: '/doorgaan', name: 'continue', component: ContinueScreen, meta: { execution: true } },
+    // Unknown addresses go to the start screen; so do the old ones of before W-04 (#/voorstel,
+    // #/geen-voorstel, #/voorstel/vervang/…), for example from a bookmark (B169).
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior: () => ({ top: 0 }),

@@ -1,6 +1,7 @@
 // Check of a training (FR-13, FR-14; architectuur §3.4). Pure: recomputed after every change.
-// Two levels (R04): 'warning' (W1, W4, W5, W7; counts for AC-19) and 'info'.
-// Fell away: W3 (B75), W6 and all equipment rules (B77, B81), W2 with the drink break (B139).
+// Two levels (R04): 'warning' (W3, W4, W5, W7; counts for AC-19) and 'info'.
+// Fell away: W1 with the fixed 60 minutes (B160), W6 and all equipment rules (B77, B81), W2 with the
+// drink break (B139). Back: W3, the match shorter than 15 min (B162, H3).
 import type {
   BlockKey,
   ChildCount,
@@ -11,8 +12,8 @@ import type {
   SegmentKey,
   Training,
 } from '../model/types';
-import { BLOCK_KEYS } from '../model/types';
-import { BLOCK_MAX_SECONDS, fieldFits, fitsCount, fitsRoom, TOTAL_SECONDS, totalSeconds } from '../model/rules';
+import { blockKey } from '../model/types';
+import { BLOCK_MAX_SECONDS, fieldFits, fitsCount, fitsRoom, MATCH_MIN_SECONDS } from '../model/rules';
 
 export interface CheckCatalog {
   exercises: Exercise[];
@@ -21,7 +22,7 @@ export interface CheckCatalog {
 
 export type Finding =
   // ---- warnings (FR-13)
-  | { level: 'warning'; code: 'W1'; segment: null; totalSeconds: number } // H1, B08
+  | { level: 'warning'; code: 'W3'; segment: 'match'; durationSeconds: number } // H3, B162
   | { level: 'warning'; code: 'W4'; segment: BlockKey; durationSeconds: number } // B15-1
   | { level: 'warning'; code: 'W5'; segment: BlockKey | 'match'; min: number; max: number; count: number } // FR-07a
   | { level: 'warning'; code: 'W7'; segment: BlockKey | 'match'; fields: FieldSize[]; room: FieldSize } // FR-07c, B36, FR-14
@@ -63,15 +64,10 @@ export function fitsWithoutWarning(exercise: Exercise, count: ChildCount, room: 
 
 export function check(training: Training, room: FieldSize, count: ChildCount, catalog: CheckCatalog): Finding[] {
   const findings: Finding[] = [];
-  const s = training.segments;
 
-  // W1 (H1): the planned total is not exactly 60:00. A pause in execution is not W1 (§5.3 case 5).
-  const total = totalSeconds(s);
-  if (total !== TOTAL_SECONDS) findings.push({ level: 'warning', code: 'W1', segment: null, totalSeconds: total });
-
-  // Order as in S4: the total, then the blocks, then the match.
-  for (const key of BLOCK_KEYS) {
-    const block = s[key];
+  // Order as in S4: the exercise blocks, then the match. No total check any more (B160).
+  for (const [i, block] of training.blocks.entries()) {
+    const key = blockKey(i);
     // W4 (B15-1): a block longer than 10:00.
     if (block.durationSeconds > BLOCK_MAX_SECONDS) {
       findings.push({ level: 'warning', code: 'W4', segment: key, durationSeconds: block.durationSeconds });
@@ -86,7 +82,11 @@ export function check(training: Training, room: FieldSize, count: ChildCount, ca
     // FR-11 (source duration) fell away with W-03 (B145): the app no longer shows it.
   }
 
-  // Match (FR-08): W5 on the source range, W7 on the field of the setup (FR-14, B36, B39).
+  // Match (FR-08): W3 on its duration (H3, B162; not W4, B162), W5 on the source range, W7 on the field
+  // of the setup (FR-14, B36, B39).
+  if (training.match.durationSeconds < MATCH_MIN_SECONDS) {
+    findings.push({ level: 'warning', code: 'W3', segment: 'match', durationSeconds: training.match.durationSeconds });
+  }
   const match = catalog.match;
   if (!fitsCount(match, count)) {
     findings.push({
