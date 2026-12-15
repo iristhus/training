@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // S3 proposal and adjusting, with S4 warnings (FR-06–FR-14, FR-21–FR-23; K01, K02, K07, K08, K29, K31).
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { BlockKey, ChildCount, SegmentKey } from '../../core/model/types';
 import { BLOCK_KEYS, SEGMENT_ORDER } from '../../core/model/types';
@@ -11,6 +11,7 @@ import ConfirmDialog from '../components/ConfirmDialog.vue';
 import DurationStepper from '../components/DurationStepper.vue';
 import StorageNotice from '../components/StorageNotice.vue';
 import TimeBar from '../components/TimeBar.vue';
+import AppIcon from '../components/AppIcon.vue';
 import { startTraining } from '../run';
 import {
   app,
@@ -37,6 +38,17 @@ import {
 
 const router = useRouter();
 const confirming = ref(false);
+/** B153 point 1: the scroll hint shows while the end of the proposal is not in view. */
+const endEl = ref<HTMLElement | null>(null);
+const atEnd = ref(true);
+let observer: IntersectionObserver | null = null;
+onMounted(() => {
+  if (endEl.value && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(([e]) => (atEnd.value = e.isIntersecting));
+    observer.observe(endEl.value);
+  }
+});
+onUnmounted(() => observer?.disconnect());
 onMounted(() => {
   if (!app.lastTraining) router.replace('/');
 });
@@ -51,7 +63,6 @@ const segInfo = (k: SegmentKey) =>
   findingsFor(findings.value, k).filter(
     (f) => f.level === 'info' && f.segment !== 'match', // incl. FR-11 (AC-28)
   );
-const sourceLonger = (k: SegmentKey) => findingsFor(findings.value, k).some((f) => f.code === 'sourceDuration');
 const fieldText = (id: string) => {
   const e = exerciseById(id);
   return e?.fieldSizes?.length ? ` · ${e.fieldSizes.map(field).join(' of ')}` : '';
@@ -76,41 +87,43 @@ function renew() {
 <template>
   <div v-if="t && setup" class="screen-frame">
     <header class="ph-head">
-      <RouterLink class="btn" to="/" :aria-label="T.backHome">←</RouterLink>
+      <RouterLink class="ib" to="/" :aria-label="T.backHome"><AppIcon name="back" :size="26" /></RouterLink>
+      <!-- B126: the header is always "Voorstel" -->
       <h1>{{ T.proposal }}</h1>
-      <button type="button" class="btn prim" data-testid="start" @click="startTraining">{{ T.start }}</button>
+      <button type="button" class="hstart" data-testid="start" @click="startTraining">
+        <AppIcon name="play" :size="18" />{{ T.start }}
+      </button>
     </header>
     <main class="ph-body">
       <StorageNotice />
       <ChildCountPicker small :model-value="t.childCount" @update:model-value="setCount" />
 
-      <div v-if="warningList.length === 0" class="ok status-line">{{ T.okTotal(total) }}</div>
-      <section v-else class="warn status-line" aria-live="polite">
-        <p>
+      <!-- W-03 (B145): no confirmation line without deviations; warnings stay (AC-19). -->
+      <section v-if="warningList.length > 0" class="warn warn-m status-line" aria-live="polite">
+        <AppIcon name="warn" :size="18" />
+        <div>
           <b class="warn-title-s">{{ findingsHeader(warningList.length) }}</b> {{ findingsCanStart }}
-        </p>
-        <ul class="warn-list">
-          <li v-for="(f, i) in warningList" :key="i">{{ findingSummary(f) }}</li>
-        </ul>
+          <ul class="warn-list">
+            <li v-for="(f, i) in warningList" :key="i">{{ findingSummary(f) }}</li>
+          </ul>
+        </div>
       </section>
       <button v-if="!isStandard(t)" type="button" class="btn full" @click="restoreStandard">
         {{ T.restoreStandard }}
       </button>
-      <p class="muted tiny">{{ T.rememberedDirectly }}</p>
       <TimeBar :training="t" />
 
       <ol class="segments">
-        <li v-for="(k, i) in SEGMENT_ORDER" :key="k" class="seg-row" :data-segment="k">
+        <li
+          v-for="(k, i) in SEGMENT_ORDER"
+          :key="k"
+          class="seg-row"
+          :class="{ km: k === 'match', ka: k === 'closing' }"
+          :data-segment="k"
+        >
           <template v-if="isBlock(k)">
             <div class="seg-head">
-              <b>{{ i + 1 }} · {{ SEGMENT_LABEL[k] }}</b>
-              <span
-                v-if="exerciseById(t.segments[k].exerciseId)?.sourceDurationSeconds"
-                class="small"
-                :class="sourceLonger(k) ? 'bold' : 'muted'"
-              >
-                {{ T.sourceMinutes(exerciseById(t.segments[k].exerciseId)!.sourceDurationSeconds!) }}
-              </span>
+              <i class="nr" aria-hidden="true">{{ i + 1 }}</i><b class="seg-title">{{ SEGMENT_LABEL[k] }}</b>
             </div>
             <div class="seg-name">
               {{ exerciseById(t.segments[k].exerciseId)?.name ?? T.notInCatalogName
@@ -119,7 +132,9 @@ function renew() {
             <p v-if="repeatOf(t, k)" class="info-line">
               {{ T.repeatLine(SEGMENT_LABEL[repeatOf(t, k)!.sameAs], repeatOf(t, k)!.fitting) }}
             </p>
-            <div v-for="(f, j) in segInfo(k)" :key="'i' + j" class="warn warn-s">{{ findingAtSegment(f) }}</div>
+            <div v-for="(f, j) in segInfo(k)" :key="'i' + j" class="warn warn-s">
+              <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
+            </div>
             <div class="seg-controls">
               <DurationStepper
                 :seconds="t.segments[k].durationSeconds"
@@ -129,27 +144,30 @@ function renew() {
               />
               <RouterLink class="btn" :to="`/voorstel/vervang/${k}`">{{ T.replace }}</RouterLink>
             </div>
-            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">{{ findingAtSegment(f) }}</div>
+            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">
+              <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
+            </div>
           </template>
 
           <template v-else-if="k === 'match'">
             <div class="seg-head">
-              <b>{{ i + 1 }} · {{ SEGMENT_LABEL[k] }}</b>
+              <i class="nr km" aria-hidden="true">P</i><b class="seg-title">{{ SEGMENT_LABEL[k] }}</b>
               <span class="match-fixed"
-                >15:00 <span class="muted small">{{ T.matchFixed }}</span></span
+                >15:00 <small>{{ T.matchFixed }}</small></span
               >
             </div>
             <div class="seg-name">{{ T.matchLine(catalog.match.name, setup.teamA, setup.teamB, setup.field) }}</div>
-            <p class="muted tiny">{{ T.matchNote }}</p>
-            <a class="src link-target" :href="catalog.match.sourceUrl" target="_blank" rel="noopener noreferrer">{{
-              T.sourceLink(catalog.match.sourceUrl)
-            }}</a>
-            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">{{ findingAtSegment(f) }}</div>
+            <p class="hint">{{ T.matchNote }}</p>
+            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">
+              <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
+            </div>
           </template>
 
           <template v-else>
-            <div class="seg-simple">
-              <span>{{ i + 1 }} · {{ SEGMENT_LABEL[k] }}</span>
+            <div class="seg-controls">
+              <div class="seg-head">
+                <i class="nr ka" aria-hidden="true">A</i><b class="seg-title">{{ SEGMENT_LABEL[k] }}</b>
+              </div>
               <DurationStepper
                 :seconds="t.segments[k].durationSeconds"
                 :warn="segWarnings(k).length > 0"
@@ -157,16 +175,26 @@ function renew() {
                 @change="setDuration(k, $event)"
               />
             </div>
-            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">{{ findingAtSegment(f) }}</div>
+            <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">
+              <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
+            </div>
           </template>
         </li>
       </ol>
 
       <div class="total-row" :class="{ 'warn-text': total !== TOTAL_SECONDS }">
-        <span>{{ T.total }}</span><span>{{ Math.floor(total / 60) }}:{{ String(total % 60).padStart(2, '0') }}</span>
+        <span>{{ T.total }}</span>
+        <span class="total-value"
+          ><AppIcon v-if="total !== TOTAL_SECONDS" name="warn" :size="20" />{{ Math.floor(total / 60) }}:{{
+            String(total % 60).padStart(2, '0')
+          }}</span
+        >
       </div>
       <button type="button" class="btn full" @click="confirming = true">{{ T.newProposal }}</button>
-      <p class="muted tiny">{{ T.newProposalHint }}</p>
+      <div ref="endEl" class="scroll-end" aria-hidden="true"></div>
+      <div v-if="!atEnd" class="scroll-hint" aria-hidden="true" data-testid="scroll-hint">
+        <AppIcon name="down" :size="14" />{{ T.scrollHint }}
+      </div>
     </main>
 
     <ConfirmDialog

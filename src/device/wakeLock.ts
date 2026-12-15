@@ -1,5 +1,5 @@
 // Screen stays on during execution mode (NFR-08, architectuur §5.1; spike part 1).
-// Requested in the tap on "▶ Start"/"▶ Doorgaan", requested again on visibilitychange → visible,
+// Requested in the tap on "Start"/"Doorgaan", requested again on visibilitychange → visible,
 // released when leaving execution mode. Chrome releases it itself when the tab is hidden.
 import { reactive } from 'vue';
 
@@ -31,7 +31,7 @@ function onVisibility(): void {
   if (wanted && document.visibilityState === 'visible' && (sentinel === null || sentinel.released)) void request();
 }
 
-/** Call from the tap on "▶ Start" or "▶ Doorgaan". Keeps it during the whole execution mode, also while paused. */
+/** Call from the tap on "Start" or "Doorgaan". Keeps it during the whole execution mode, also while paused. */
 export function holdScreenOn(): void {
   if (!wanted) document.addEventListener('visibilitychange', onVisibility);
   wanted = true;

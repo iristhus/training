@@ -101,36 +101,29 @@ export interface Match {
 }
 export const MATCH_SECONDS = 900;
 
-/** Fixed order of FR-09 as a fixed structure: a wrong order cannot be represented (AC-11, R06). */
+/**
+ * Fixed order of FR-09 as a fixed structure: a wrong order cannot be represented (AC-11, R06).
+ * W-02 (B139): 4 practice blocks, the match and the closing; no changeovers and no drink break.
+ */
 export interface Segments {
   block1: Block;
-  changeover1: Duration;
   block2: Block;
-  drinkBreak: Duration;
-  changeover2: Duration;
   block3: Block;
-  changeover3: Duration;
+  block4: Block;
   match: Match;
   closing: Duration;
 }
 export type SegmentKey = keyof Segments;
-/** The order of FR-09; the only place it is written down. */
-export const SEGMENT_ORDER: readonly SegmentKey[] = [
-  'block1',
-  'changeover1',
-  'block2',
-  'drinkBreak',
-  'changeover2',
-  'block3',
-  'changeover3',
-  'match',
-  'closing',
-];
-export type BlockKey = 'block1' | 'block2' | 'block3';
-export const BLOCK_KEYS: readonly BlockKey[] = ['block1', 'block2', 'block3'];
+/** The order of FR-09 (B139); the only place it is written down. */
+export const SEGMENT_ORDER: readonly SegmentKey[] = ['block1', 'block2', 'block3', 'block4', 'match', 'closing'];
+export type BlockKey = 'block1' | 'block2' | 'block3' | 'block4';
+export const BLOCK_KEYS: readonly BlockKey[] = ['block1', 'block2', 'block3', 'block4'];
+
+/** Version of the stored training and active session; 2 since W-02 (B139). Older versions are discarded (§2.2). */
+export const TRAINING_SCHEMA = 2;
 
 export interface Training {
-  schemaVersion: 1;
+  schemaVersion: 2; // B139
   childCount: ChildCount; // FR-05
   segments: Segments;
   /** Local date and time, informative only. */
@@ -151,14 +144,14 @@ export interface Settings {
 export type LastTraining = Training;
 
 export interface ActiveSession {
-  schemaVersion: 1;
-  /** Copy at "▶ Start"; never changed. */
+  schemaVersion: 2; // B139
+  /** Copy at "Start"; never changed. */
   snapshot: Training;
   /** Exercises used, plus the match, with their SVG text (R10). */
   exercises: (BundledExercise | BundledMatch)[];
   /** Leading during execution (S6, R06); only for that day (B83, B93). */
   countToday: ChildCount;
-  /** 0..8 in the order of FR-09. */
+  /** 0..5 in the order of FR-09 (B139); 6 = finished. */
   currentIndex: number;
   /** Epoch ms; moved forward by the pause length on resume. */
   segmentStartedAt: number;

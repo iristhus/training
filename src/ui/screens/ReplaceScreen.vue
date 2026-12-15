@@ -6,6 +6,7 @@ import type { BlockKey, BundledExercise } from '../../core/model/types';
 import { BLOCK_KEYS } from '../../core/model/types';
 import { exerciseWarnings } from '../../core/check/check';
 import SketchSvg from '../components/SketchSvg.vue';
+import AppIcon from '../components/AppIcon.vue';
 import { app, catalog, firstTap, updateTraining } from '../state';
 import { equipmentLine, field, findingAtSegment, SEGMENT_LABEL, T } from '../texts.nl';
 
@@ -45,7 +46,7 @@ function choose(e: BundledExercise) {
 <template>
   <div v-if="t" class="screen-frame">
     <header class="ph-head">
-      <RouterLink class="btn" to="/voorstel" :aria-label="T.proposal">←</RouterLink>
+      <RouterLink class="ib" to="/voorstel" :aria-label="T.proposal"><AppIcon name="back" :size="26" /></RouterLink>
       <h1>{{ T.replaceTitle(SEGMENT_LABEL[block]) }}</h1>
     </header>
     <main class="ph-body">
@@ -63,7 +64,7 @@ function choose(e: BundledExercise) {
         <button
           type="button"
           role="tab"
-          class="btn tab-small"
+          class="btn"
           :class="{ prim: tab === 'warn' }"
           :aria-selected="tab === 'warn'"
           @click="tab = 'warn'"
@@ -71,8 +72,8 @@ function choose(e: BundledExercise) {
           {{ T.tabWarn(warned.length) }}
         </button>
       </div>
-      <p v-if="shown.length === 0" class="muted">{{ T.noneInTab }}</p>
-      <div v-for="c in shown" :key="c.e.id" class="card cand" :data-exercise="c.e.id">
+      <p v-if="shown.length === 0" class="hint">{{ T.noneInTab }}</p>
+      <div v-for="c in shown" :key="c.e.id" class="cand" :data-exercise="c.e.id">
         <div class="cand-main">
           <button
             type="button"
@@ -82,31 +83,37 @@ function choose(e: BundledExercise) {
           >
             {{ c.e.name }}
           </button>
-          <span class="muted small cand-meta"
+          <span class="hint cand-meta"
             >{{ T.childrenRange(c.e.playersMin, c.e.playersMax) }}{{ sizeText(c.e)
             }}<template v-if="otherBlock(c.e)"> · {{ T.alreadyIn(SEGMENT_LABEL[otherBlock(c.e)!]) }}</template></span
           >
-          <span v-if="c.warnings.length === 0 && c.e.fieldSizes !== null" class="ok badge">{{ T.fitsBadge }}</span>
-          <span v-if="c.warnings.length === 0 && c.e.fieldSizes === null" class="warn badge">{{
-            findingAtSegment({ level: 'info', code: 'noFieldSize', segment: block })
-          }}</span>
-          <span v-for="(w, i) in c.warnings" :key="i" class="warn badge">{{ findingAtSegment(w) }}</span>
+          <span v-if="c.warnings.length === 0 && c.e.fieldSizes !== null" class="ok badge"
+            ><AppIcon name="check" :size="14" />{{ T.fitsBadge }}</span
+          >
+          <span v-if="c.warnings.length === 0 && c.e.fieldSizes === null" class="warn warn-s"
+            ><AppIcon name="warn" :size="16" /><span>{{
+              findingAtSegment({ level: 'info', code: 'noFieldSize', segment: block })
+            }}</span></span
+          >
+          <span v-for="(w, i) in c.warnings" :key="i" class="warn warn-s"
+            ><AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(w) }}</span></span
+          >
         </div>
         <button type="button" class="btn" @click="choose(c.e)">{{ T.choose }}</button>
         <div v-if="open === c.e.id" class="cand-detail">
-          <SketchSvg :svg="c.e.sketchSvg" />
+          <SketchSvg :svg="c.e.sketchSvg" class="alone" />
           <ol class="explanation">
             <li v-for="(line, i) in c.e.explanation" :key="i">{{ line }}</li>
           </ol>
           <p class="small">
             <b>{{ T.equipmentLabel }}:</b> {{ equipmentLine(c.e.equipment) }}
           </p>
-          <a class="src link-target" :href="c.e.sourceUrl" target="_blank" rel="noopener noreferrer">{{
-            T.sourceKnvb
-          }}</a>
+          <a class="src" :href="c.e.sourceUrl" target="_blank" rel="noopener noreferrer"
+            >{{ T.sourceKnvb }}<AppIcon name="ext" :size="16"
+          /></a>
         </div>
       </div>
-      <p class="muted small">{{ T.replaceHint }}</p>
+      <p class="hint">{{ T.replaceHint }}</p>
     </main>
   </div>
 </template>

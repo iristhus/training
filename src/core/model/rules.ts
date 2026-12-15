@@ -12,21 +12,18 @@ export const BLOCK_MAX_SECONDS = 10 * 60;
 /** Steppers change a duration per minute (B54, K02); the match has no stepper (B75). */
 export const STEP_SECONDS = 60;
 
-/** Standard distribution of FR-10 (B08, B34): 3 x 10 + 3 x 2 + 5 + 15 + 4 = 60 min. */
+/** Standard distribution of FR-10 (B139): 4 x 10 + 15 + 5 = 60 min. */
 export const STANDARD_DURATIONS: { readonly [K in keyof Segments]: number } = {
   block1: 600,
-  changeover1: 120,
   block2: 600,
-  drinkBreak: 300,
-  changeover2: 120,
   block3: 600,
-  changeover3: 120,
+  block4: 600,
   match: MATCH_SECONDS,
-  closing: 240,
+  closing: 300,
 };
 
-/** Minimum number of fitting exercises per number of children in the catalog (B82, B93, AC-50). */
-export const CATALOG_MINIMUM: { readonly [K in ChildCount]: number } = { 4: 3, 5: 6, 6: 6, 7: 3, 8: 3 };
+/** Minimum number of fitting exercises per number of children in the catalog (B82, B93, B141, AC-50). */
+export const CATALOG_MINIMUM: { readonly [K in ChildCount]: number } = { 4: 4, 5: 6, 6: 6, 7: 4, 8: 4 };
 
 /** A field fits a room in at least one orientation (AC-27). */
 export function fieldFits(field: FieldSize, room: FieldSize): boolean {

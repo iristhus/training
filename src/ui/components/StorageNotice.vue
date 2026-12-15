@@ -5,6 +5,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { app } from '../state';
 import { T } from '../texts.nl';
+import AppIcon from './AppIcon.vue';
 
 const show = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -23,5 +24,5 @@ onUnmounted(() => clearTimeout(timer));
 </script>
 
 <template>
-  <p v-if="show" class="warn" role="status">{{ T.storageFailed }}</p>
+  <p v-if="show" class="warn warn-m" role="status"><AppIcon name="warn" :size="18" />{{ T.storageFailed }}</p>
 </template>

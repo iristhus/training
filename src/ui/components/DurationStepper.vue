@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // −/+ per minute instead of a text field (K02, B54). Minimum 0 (architectuur §5.3 case 6).
 import { mmss, T } from '../texts.nl';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps<{ seconds: number; warn?: boolean; label: string }>();
 const emit = defineEmits<{ change: [number] }>();
@@ -17,7 +18,7 @@ const MAX = 3600;
       :disabled="props.seconds <= 0"
       @click="emit('change', Math.max(0, props.seconds - STEP))"
     >
-      −
+      <AppIcon name="minus" />
     </button>
     <span class="stepper-value" :class="{ 'warn-text': warn }" aria-live="polite">{{ mmss(props.seconds) }}</span>
     <button
@@ -26,7 +27,7 @@ const MAX = 3600;
       :disabled="props.seconds >= MAX"
       @click="emit('change', Math.min(MAX, props.seconds + STEP))"
     >
-      +
+      <AppIcon name="plus" />
     </button>
   </span>
 </template>

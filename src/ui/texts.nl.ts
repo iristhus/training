@@ -18,12 +18,9 @@ const fields = (fs: FieldSize[]) => fs.map(field).join(' of ');
 
 export const SEGMENT_LABEL: { readonly [K in SegmentKey]: string } = {
   block1: 'Blok 1',
-  changeover1: 'Ombouwen',
   block2: 'Blok 2',
-  drinkBreak: 'Drinkpauze',
-  changeover2: 'Ombouwen',
   block3: 'Blok 3',
-  changeover3: 'Ombouwen',
+  block4: 'Blok 4',
   match: 'Partij',
   closing: 'Afsluiting',
 };
@@ -33,8 +30,6 @@ export function findingSummary(f: Finding): string {
   switch (f.code) {
     case 'W1':
       return `Totaal ${mmss(f.totalSeconds)} min (eis: 60 min)`;
-    case 'W2':
-      return 'Geen drinkpauze (eis: drinkpauze)';
     case 'W4':
       return `${SEGMENT_LABEL[f.segment]}: ${mmss(f.durationSeconds)} min (eis: blok ≤ 10 min)`;
     case 'W5':
@@ -52,31 +47,27 @@ export function findingSummary(f: Finding): string {
 export function findingAtSegment(f: Finding): string {
   switch (f.code) {
     case 'W1':
-      return `⚠ Totaal ${mmss(f.totalSeconds)} min (eis: 60 min)`;
-    case 'W2':
-      return '⚠ Geen drinkpauze (eis: drinkpauze)';
+      return `Totaal ${mmss(f.totalSeconds)} min (eis: 60 min)`;
     case 'W4':
-      return '⚠ Meer dan 10 min (eis: blok ≤ 10 min)';
+      return 'Meer dan 10 min (eis: blok ≤ 10 min)';
     case 'W5':
-      return `⚠ Voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
+      return `Voor ${f.min}–${f.max} kinderen, je hebt er ${f.count}`;
     case 'W7':
-      return `⚠ Veld ${fields(f.fields)} past niet in ${room(f.room)}`;
+      return `Veld ${fields(f.fields)} past niet in ${room(f.room)}`;
     case 'noFieldSize':
       return 'Bron noemt geen veldmaat, controleer zelf of het past';
-    case 'sourceDuration':
-      return `Bron noemt ${minutes(f.sourceSeconds)}, hier korter gepland`;
     case 'shortGames':
       return 'Let op: de bron raadt korte potjes van ca. 3 min aan, met steeds nieuwe teams.';
     case 'swapTip':
       return 'Tip: laat halverwege 1 speler van team wisselen.';
     case 'notInCatalog':
       // Definitive (B108).
-      return '⚠ Deze oefening staat niet meer in de catalogus.';
+      return 'Deze oefening staat niet meer in de catalogus.';
   }
 }
 
-/** Header of the summary (S4): "⚠ 4 afwijkingen. Starten kan toch." */
-export const findingsHeader = (n: number) => `⚠ ${n} ${n === 1 ? 'afwijking' : 'afwijkingen'}.`;
+/** Header of the summary (S4): "4 afwijkingen. Starten kan toch.", after the warning icon (K37). */
+export const findingsHeader = (n: number) => `${n} ${n === 1 ? 'afwijking' : 'afwijkingen'}.`;
 export const findingsCanStart = 'Starten kan toch.';
 
 const WEEKDAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
@@ -91,7 +82,7 @@ export function shortDate(createdAt: string): string {
 export const T = {
   appTitle: 'Training O7',
   back: 'Terug',
-  start: '▶ Start',
+  start: 'Start',
   settings: 'Instellingen',
 
   // S2 start screen
@@ -104,8 +95,7 @@ export const T = {
   lastTraining: 'Laatst gemaakte training',
   madeOn: (createdAt: string, count: number, today: number | null = null) =>
     `Gemaakt op ${shortDate(createdAt)} · ${count} kinderen${today !== null && today !== count ? ` · vandaag ${today}` : ''}`,
-  okAll: '✓ Voldoet aan alle eisen',
-  deviations: (n: number) => `⚠ ${n} ${n === 1 ? 'afwijking' : 'afwijkingen'}`,
+  deviations: (n: number) => `${n} ${n === 1 ? 'afwijking' : 'afwijkingen'}`,
   adjust: 'Aanpassen',
   count: 'Aantal',
   orMakeNew: 'Of maak een nieuwe training',
@@ -125,24 +115,21 @@ export const T = {
 
   // S3 proposal
   proposal: 'Voorstel',
+  /** B153 point 1, ontwerp v5 S3-T1a: the hint at the bottom while the rest of the proposal is below. */
+  scrollHint: 'verder: partij · afsluiting · totaal · nieuw voorstel',
   children: 'kinderen',
-  okTotal: (total: number) => `✓ ${mmss(total)} min · voldoet aan alle eisen`,
-  rememberedDirectly: 'Wordt direct op deze telefoon onthouden.',
   timeBarLabel: 'Verdeling van de 60 minuten',
   replace: 'Vervang',
-  sourceMinutes: (sec: number) => `bron ${minutes(sec)}`,
   matchFixed: 'vast',
   matchLine: (name: string, a: number, b: number, f: FieldSize) => `${name} · ${a} tegen ${b} · ${field(f)}`,
   matchNote: 'Eén blok van 15 min, zonder pauze; niet aan te passen of te vervangen.',
   total: 'Totaal',
   newProposal: 'Nieuw voorstel',
-  newProposalHint: 'Kiest zo veel mogelijk andere oefeningen dan dit voorstel en vervangt het, na een bevestiging.',
   restoreStandard: 'Herstel standaardverdeling',
   shorter: '1 minuut korter',
   longer: '1 minuut langer',
   repeatLine: (sameAs: string, fitting: number) =>
     `Zelfde oefening als ${sameAs.toLowerCase()}: er ${fitting === 1 ? 'past maar 1 oefening' : `passen maar ${fitting} oefeningen`} in je ruimte`,
-  sourceLink: (url: string) => url.replace(/^https:\/\//, ''),
 
   // S3-T2 replace
   replaceTitle: (block: string) => `Vervang ${block.toLowerCase()}`,
@@ -150,15 +137,15 @@ export const T = {
   tabWarn: (n: number) => `Met waarsch. (${n})`,
   childrenRange: (min: number, max: number) => `${min}–${max} kinderen`,
   alreadyIn: (block: string) => `al in ${block.toLowerCase()}`,
-  fitsBadge: '✓ past',
+  fitsBadge: 'past',
   choose: 'Kies',
   replaceHint: 'Tik op een naam voor de schets en de uitleg.',
   noneInTab: 'Geen oefeningen in deze lijst.',
-  sourceKnvb: 'Bron: KNVB Rinus ↗',
+  sourceKnvb: 'Bron: KNVB Rinus',
   equipmentLabel: 'Materiaal',
 
   // S3-M no proposal (K30)
-  noProposalTitle: '⚠ Geen voorstel mogelijk',
+  noProposalTitle: 'Geen voorstel mogelijk',
   noRoom: (r: FieldSize) => `Er is geen oefening die past in je ruimte van ${room(r)}.`,
   smallest: (f: FieldSize) => `De kleinste oefening in de app vraagt ${field(f)}.`,
   // Count variant (B82, B93): wording from the approved design v3 (note at S3), confirmed by the PM.
@@ -179,12 +166,11 @@ export const T = {
   meterNarrower: '1 meter smaller',
   meterWider: '1 meter breder',
   themeTitle: 'Thema',
-  themeHelp: 'Alleen voor de timer en de spiekbrief. Voorbereiden is altijd licht.',
   light: 'Licht',
   dark: 'Donker',
   signalTitle: 'Signaal aan het eind van een onderdeel',
-  sound: '🔔 Geluid',
-  vibration: '📳 Trillen',
+  sound: 'Geluid',
+  vibration: 'Trillen',
   on: 'Aan',
   off: 'Uit',
   signalHelp:
@@ -194,13 +180,13 @@ export const T = {
   catalogVersion: (v: string) => `Catalogus: versie ${v}`,
 
   // "Kan niet laden" (B92, B105; teksten-bouwfase.md §1): S3-M pattern instead of the start screen.
-  loadErrorTitle: '⚠ Kan de oefeningen niet laden',
+  loadErrorTitle: 'Kan de oefeningen niet laden',
   loadErrorText: 'Controleer je internet en probeer het opnieuw.',
   loadErrorKept: 'Je instellingen en je training staan nog op deze telefoon.',
   loadErrorRetry: 'Opnieuw proberen',
 
-  // "Er loopt nog een training" (B92, B105; teksten-bouwfase.md §2): S2c pattern at "▶ Start" (step 8).
-  // Only at "▶ Start" until F4-04 is decided; the dialog takes its texts from here, so adding it
+  // "Er loopt nog een training" (B92, B105; teksten-bouwfase.md §2): S2c pattern at "Start" (step 8).
+  // Only at "Start" until F4-04 is decided; the dialog takes its texts from here, so adding it
   // to "Maak voorstel" later is a matter of calling the same dialog.
   runningTitle: 'Er loopt nog een training',
   runningTraining: (createdAt: string, count: number, countToday: number) =>
@@ -234,43 +220,49 @@ export function timerText(ms: number): string {
 
 /** Execution mode S6–S12 (schermontwerpen v3; teksten-bouwfase.md, B105; review of the designer, B128). */
 export const X = {
-  nowLabel: (segment: string) => `NU · ${segment.toUpperCase()}`,
-  progress: (index: number, remaining: string) => `Onderdeel ${index} van 9 · nog ${remaining}`,
+  /** Upper case via CSS (stijl-kalklijn.md §1), so the text itself stays readable. */
+  nowLabel: (segment: string) => `Nu · ${segment}`,
+  progress: (index: number, total: number, remaining: string) => `Onderdeel ${index} van ${total} · nog ${remaining}`,
   ofAuto: (planned: string) => `van ${planned} · daarna automatisch door`,
   ofDone: (planned: string) => `van ${planned} · daarna klaar`,
   pausedOf: (planned: string) => `van ${planned} · gepauzeerd`,
-  next: 'DAARNA',
+  next: 'Daarna',
   nextSegment: (label: string, duration: string) => `${label} · ${duration}`,
-  nextBlock: (label: string, name: string, duration: string) => `${label} · ${name} · ${duration}`,
+  /** B142, ontwerp v5 S7: tappable DAARNA with "Daarna · Blok 3 · 10:00" (upper case via CSS), the name, and a hint. */
+  nextHead: (label: string, duration: string) => `Daarna · ${label} · ${duration}`,
+  nextTapHint: 'Tik voor de spiekbrief',
+  nextAria: (label: string, name: string, minutes: number) =>
+    `Daarna: ${label.toLowerCase()}, ${name}, ${minutes} minuten. Tik om de spiekbrief te bekijken`,
   matchTeams: (a: number, b: number) => `${a} tegen ${b}`,
-  soundOn: '🔔 geluid aan',
-  soundOff: '🔔 geluid uit',
-  vibrationOn: '📳 trillen aan',
-  vibrationOff: '📳 trillen uit',
+  soundOn: 'geluid aan',
+  soundOff: 'geluid uit',
+  vibrationOn: 'trillen aan',
+  vibrationOff: 'trillen uit',
   screenOn: 'scherm blijft aan',
-  screenMayGoOff: '⚠ scherm kan uitgaan',
-  soundBlocked: '⚠ Geluid geblokkeerd · tik hier',
-  /** Replaces "📳 trillen aan" when vibration is on but the phone cannot vibrate (B128). */
-  noVibration: '📳 trillen werkt niet',
-  pause: '❚❚ Pauze',
-  resume: '▶ Hervat',
-  nextButton: 'Volgende ▸▸',
+  screenMayGoOff: 'scherm kan uitgaan',
+  soundBlocked: 'Geluid geblokkeerd · tik hier',
+  /** Replaces "trillen aan" when vibration is on but the phone cannot vibrate (B128). */
+  noVibration: 'trillen werkt niet',
+  pause: 'Pauze',
+  resume: 'Hervat',
+  nextButton: 'Volgende',
   undo: 'Ongedaan maken',
   cheatSheet: 'Spiekbrief',
   cheatSheetMatch: 'Spiekbrief partij',
   settingsLabel: 'Instellingen: geluid, trillen, thema, aantal',
-  progressLabel: (index: number) => `Onderdeel ${index} van 9`,
+  progressLabel: (index: number, total: number) => `Onderdeel ${index} van ${total}`,
 
   // S7c
   duringTitle: 'Tijdens de training',
   close: 'Sluiten',
-  soundAtEnd: '🔔 Geluid bij einde',
-  vibrationAtEnd: '📳 Trillen bij einde',
+  soundAtEnd: 'Geluid bij einde',
+  vibrationAtEnd: 'Trillen bij einde',
   theme: 'Thema',
   childrenToday: (n: number) => `Kinderen vandaag: ${n}`,
   change: 'Wijzig',
+  // B153 point 2: as in ontwerp v5 S7c.
   duringHelp:
-    'Signaal aan het eind van elk onderdeel, alleen met de app in beeld en het scherm aan. De timer loopt door terwijl dit paneel open is. Dit zijn dezelfde instellingen als bij Instellingen; ze worden op deze telefoon onthouden. "Stop training" vraagt eerst een bevestiging.',
+    'Signaal aan het eind van elk onderdeel, alleen met de app in beeld en het scherm aan. De timer loopt door terwijl dit paneel open is. Dit zijn dezelfde instellingen als in Instellingen.',
   stopTraining: 'Stop training',
   stopTitle: 'Training stoppen?', // K09
   stopText: 'Dat kun je niet ongedaan maken. Je training blijft op het startscherm staan.',
@@ -279,25 +271,33 @@ export const X = {
 
   // S6
   countTitle: 'Aantal kinderen vandaag',
+  /** B153 point 3, ontwerp v5 S6: the header on two lines, "Vandaag" over "Aantal kinderen". */
+  countEyebrow: 'Vandaag',
+  countHead: 'Aantal kinderen',
   madeFor: (made: number, today: number) =>
     today === made
       ? `Gemaakt voor ${made} kinderen.`
       : `Gemaakt voor ${made}. Alleen vandaag ${today}; je training blijft voor ${made} onthouden.`,
-  allFit: (n: number) => `✓ Alle oefenvormen passen bij ${n} kinderen.`,
+  allFit: (n: number) => `Alle oefenvormen passen bij ${n} kinderen.`,
   matchBecomes: (a: number, b: number, f: string) => `Partij wordt ${a} tegen ${b} op ${f}.`,
   done: 'Klaar',
 
-  // S9, S10, S11a
-  backToTimer: '← Timer',
-  backToTimerLabel: 'Terug naar timer',
+  // S9, S10 (S11a fell away, B139)
+  backToTimer: 'Timer',
+  /** K34 (ontwerp v5 S9): "Terug naar de timer, nog 8 minuten 12". */
+  backToTimerLabel: (ms: number) => {
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(sec / 60);
+    return `Terug naar de timer, nog ${m} ${m === 1 ? 'minuut' : 'minuten'} ${sec % 60}`;
+  },
+  /** K34: the small first line of the cheat-sheet header; "Daarna" is X.next. */
+  now: 'Nu',
   sheetHeader: (label: string, minutes: number) => `${label} · ${minutes} min`,
   materials: 'Materiaal:',
   duration: 'Duur:',
-  durationLine: (planned: number, source: number | null, min: number, max: number) =>
-    `${planned} min${source !== null ? ` (bron: ${source} min)` : ''} · ${min}–${max} kinderen`,
-  durationShorter: (planned: number) => `Duur: ${planned} min gepland.`,
-  sourceLonger: (source: number) => `De bron noemt ${source} min; dit blok is korter gepland.`,
-  source: 'Bron: KNVB Rinus ↗',
+  // W-03 (B145): the source duration is no longer shown; only the planned duration.
+  durationLine: (planned: number, min: number, max: number) => `${planned} min · ${min}–${max} kinderen`,
+  source: 'Bron: KNVB Rinus',
   matchSheetHeader: 'Partij · 15 min',
   matchSetupLine: (n: number, a: number, b: number, f: string) => `${n} kinderen: ${a} tegen ${b} · veld ${f}`,
   tip: 'Tip:',
@@ -308,8 +308,6 @@ export const X = {
   tableTeamsCell: (a: number, b: number, tip: boolean) => `${a} – ${b}${tip ? ' · tip wissel' : ''}`,
   shortGamesLabel: 'Let op:',
   shortGamesText: 'de bron raadt korte potjes van ca. 3 min aan, met steeds nieuwe teams.',
-  prepareFor: (label: string) => `Zet klaar voor ${label.toLowerCase()}:`,
-  prepareForMatch: 'Zet klaar voor de partij:',
   thenLabel: 'Daarna:',
 
   // legend of the sketch symbols (S9, S10)
@@ -335,7 +333,7 @@ export const X = {
   nowPrefix: 'Nu:',
   ranOn: 'De timer is doorgelopen.',
   isPaused: 'De timer is gepauzeerd.',
-  continue: '▶ Doorgaan',
+  continue: 'Doorgaan',
   stopToStart: 'Stoppen, naar het startscherm',
 
   // S11b

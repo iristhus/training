@@ -381,6 +381,53 @@
         "on": "2026-12-15"
       },
       "active": true
+    },
+    {
+      "id": "fx-india",
+      "name": "Testvorm India",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/9990009",
+      "ageCategory": "O7 (fixture)",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 18,
+          "width": 12
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Testzin een.",
+        "Testzin twee."
+      ],
+      "sketch": "sketches/fixture-exercise.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "fixture",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "approved": {
+        "by": "fixture",
+        "on": "2026-12-15"
+      },
+      "active": true
     }
   ],
   "match": {

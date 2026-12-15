@@ -35,7 +35,7 @@ export const app = reactive({
     smallestField: FieldSize | null;
   },
   /**
-   * Number for today chosen in S6 before "▶ Start" (B83), remembered under its own key for the same
+   * Number for today chosen in S6 before "Start" (B83), remembered under its own key for the same
    * local date (B120). Cleared when the training is replaced or its own number changes, at the start
    * (it moves into the run), and after finishing or stopping.
    */

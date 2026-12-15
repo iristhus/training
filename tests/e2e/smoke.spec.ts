@@ -34,3 +34,9 @@ test('the CSP check itself works: an inline script is blocked and reported', asy
     .poll(() => page.evaluate(() => (window as unknown as { __csp: string[] }).__csp.length))
     .toBeGreaterThan(0);
 });
+
+test('B153 point 6: the font licence is published next to the font file', async ({ request }) => {
+  const r = await request.get(appUrl('production') + 'assets/OFL.txt');
+  expect(r.status()).toBe(200);
+  expect(await r.text()).toContain('SIL OPEN FONT LICENSE Version 1.1');
+});

@@ -2,6 +2,7 @@
 // S7c settings during the training (K11: the same settings as S1; B44, B46, B86). Timer keeps running.
 import { ref } from 'vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import AppIcon from '../components/AppIcon.vue';
 import { app, saveSettings } from '../state';
 import { countToday, stopTraining } from '../run';
 import { timer } from '../runView';
@@ -17,13 +18,13 @@ function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof a
 <template>
   <div class="ux-screen">
     <header class="uhead">
-      <RouterLink class="ubtn" to="/uitvoeren" :aria-label="X.close">✕</RouterLink>
+      <RouterLink class="ubtn" to="/uitvoeren" :aria-label="X.close"><AppIcon name="close" :size="26" /></RouterLink>
       <h1>{{ X.duringTitle }}</h1>
-      <span v-if="timer" class="sec">{{ timerText(timer.remainingMs) }}</span>
+      <span v-if="timer" class="head-time">{{ timerText(timer.remainingMs) }}</span>
     </header>
-    <main class="ux-body">
+    <main class="ux-body tight">
       <div class="tog">
-        <span>{{ X.soundAtEnd }}</span>
+        <span class="tog-label"><AppIcon name="bell" :size="22" />{{ X.soundAtEnd }}</span>
         <span class="tog-buttons" role="group" :aria-label="X.soundAtEnd">
           <button
             type="button"
@@ -46,7 +47,7 @@ function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof a
         </span>
       </div>
       <div class="tog">
-        <span>{{ X.vibrationAtEnd }}</span>
+        <span class="tog-label"><AppIcon name="vib" :size="22" />{{ X.vibrationAtEnd }}</span>
         <span class="tog-buttons" role="group" :aria-label="X.vibrationAtEnd">
           <button
             type="button"
@@ -69,7 +70,7 @@ function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof a
         </span>
       </div>
       <div class="tog">
-        <span>{{ X.theme }}</span>
+        <span class="tog-label"><AppIcon name="theme" :size="22" />{{ X.theme }}</span>
         <span class="tog-buttons" role="group" :aria-label="X.theme">
           <button
             type="button"
@@ -92,20 +93,26 @@ function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof a
         </span>
       </div>
       <div class="tog tog-last">
-        <span>{{ X.childrenToday(countToday() ?? 0) }}</span>
-        <RouterLink class="ubtn" to="/uitvoeren/aantal">{{ X.change }}</RouterLink>
+        <span class="tog-label">{{ X.childrenToday(countToday() ?? 0) }}</span>
+        <RouterLink class="ubtn" to="/uitvoeren/aantal">{{ X.change }}<AppIcon name="chev" :size="20" /></RouterLink>
       </div>
-      <p class="sec small">{{ X.duringHelp }}</p>
+      <p class="sec">{{ X.duringHelp }}</p>
     </main>
     <div class="ux-bottom">
-      <button type="button" class="ubtn main ux-full" @click="confirming = true">{{ X.stopTraining }}</button>
+      <button type="button" class="ubtn main ux-full" @click="confirming = true">
+        <AppIcon name="stop" :size="22" />{{ X.stopTraining }}
+      </button>
     </div>
+    <!-- K38: "Nee, ga door" is the green button; going on is the safe choice -->
     <ConfirmDialog
       v-if="confirming"
       :title="X.stopTitle"
       :text="X.stopText"
       :yes="X.stopYes"
       :no="X.stopNo"
+      green="no"
+      execution
+      yes-icon="stop"
       @yes="stopTraining"
       @no="confirming = false"
     />

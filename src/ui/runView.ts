@@ -1,7 +1,6 @@
 // Derived view data for the execution screens: names and durations from the snapshot (R10).
 import { computed } from 'vue';
-import type { BundledExercise, BundledMatch, SegmentKey } from '../core/model/types';
-import { SEGMENT_ORDER } from '../core/model/types';
+import type { BlockKey, BundledExercise, BundledMatch, SegmentKey } from '../core/model/types';
 import { state as timerState } from '../core/timer/timer';
 import { matchSetup } from '../core/check/check';
 import { run } from './run';
@@ -11,8 +10,8 @@ export const timer = computed(() => (run.active ? timerState(run.active, run.now
 
 export function exerciseOf(key: SegmentKey): BundledExercise | null {
   const a = run.active;
-  if (!a || (key !== 'block1' && key !== 'block2' && key !== 'block3')) return null;
-  const id = a.snapshot.segments[key].exerciseId;
+  if (!a || !key.startsWith('block')) return null;
+  const id = a.snapshot.segments[key as BlockKey].exerciseId;
   return (a.exercises.find((e) => e.id === id && e.kind === 'exercise') as BundledExercise | undefined) ?? null;
 }
 
@@ -31,14 +30,8 @@ export function nameOf(key: SegmentKey): string {
     const s = setupToday();
     return s ? `${s.teamA} tegen ${s.teamB}` : SEGMENT_LABEL.match;
   }
-  if (key === 'block1' || key === 'block2' || key === 'block3') return exerciseOf(key)?.name ?? T.notInCatalogName;
+  if (key.startsWith('block')) return exerciseOf(key)?.name ?? T.notInCatalogName;
   return SEGMENT_LABEL[key];
 }
 
 export const durationOf = (key: SegmentKey) => (run.active ? run.active.snapshot.segments[key].durationSeconds : 0);
-
-/** The next block or the match after a changeover (S11a, B53). */
-export function nextPlayable(key: SegmentKey): SegmentKey | null {
-  const i = SEGMENT_ORDER.indexOf(key);
-  return SEGMENT_ORDER.slice(i + 1).find((k) => k.startsWith('block') || k === 'match') ?? null;
-}

@@ -16,7 +16,7 @@ export const UNDO_MS = 5000;
 export const durationsMs = (t: Training): number[] => SEGMENT_ORDER.map((k) => t.segments[k].durationSeconds * 1000);
 
 export interface TimerState {
-  /** 0..8; 9 = finished. */
+  /** 0..5; 6 = finished (B139). */
   index: number;
   key: SegmentKey | null;
   nextKey: SegmentKey | null;
@@ -115,7 +115,7 @@ export function state(active: ActiveSession, now: number): TimerState {
   };
 }
 
-/** "▶ Start": a snapshot of the training and the exercises used (architectuur §3.3, R10). */
+/** "Start": a snapshot of the training and the exercises used (architectuur §3.3, R10). */
 export function start(
   snapshot: Training,
   exercises: (BundledExercise | BundledMatch)[],
@@ -123,7 +123,7 @@ export function start(
   now: number,
 ): ActiveSession {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     snapshot: structuredClone(snapshot),
     exercises: structuredClone(exercises),
     countToday,

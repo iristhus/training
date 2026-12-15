@@ -8,23 +8,19 @@ const PREFIX = 'o7:/training/';
 const MIN = 60_000;
 const T0 = new Date('2026-12-15T18:00:00');
 
-/** A known training: Alfa, Echo (source 15 min, FR-11), Charlie; standard distribution. */
+/** A known training (B139): Alfa, Echo (source 15 min, FR-11), Charlie, India; standard distribution. */
 function training(childCount: number) {
-  const seg = (s: number) => ({ durationSeconds: s });
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     childCount,
     createdAt: '2026-12-14 18:40',
     segments: {
       block1: { durationSeconds: 600, exerciseId: 'fx-alfa' },
-      changeover1: seg(120),
       block2: { durationSeconds: 600, exerciseId: 'fx-echo' },
-      drinkBreak: seg(300),
-      changeover2: seg(120),
       block3: { durationSeconds: 600, exerciseId: 'fx-charlie' },
-      changeover3: seg(120),
-      match: seg(900),
-      closing: seg(240),
+      block4: { durationSeconds: 600, exerciseId: 'fx-india' },
+      match: { durationSeconds: 900 },
+      closing: { durationSeconds: 300 },
     },
   };
 }
@@ -41,6 +37,8 @@ async function stubDevice(page: Page, worst = false) {
       currentTime = 0;
       destination = {};
       resume() {
+        // B154 test: the trainer's tap may unblock the sound once __allowAudio is set
+        if ((window as unknown as { __allowAudio?: boolean }).__allowAudio) this.state = 'running';
         return Promise.resolve();
       }
       createOscillator() {
@@ -154,27 +152,28 @@ test('AC-33: counts down, automatically on with a signal, pause/resume, "Volgend
   const done = watchConsole(page);
   await setup(page);
   await startRun(page);
-  await expect(nowLabel(page)).toHaveText('NU · BLOK 1');
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 1');
   await expect(remaining(page)).toHaveText('10:00');
-  await expect(page.getByTestId('next')).toHaveText('Ombouwen · 2:00');
+  await expect(page.locator('.ux-progress-wrap')).toContainText('Onderdeel 1 van 6 · nog 60:00'); // B139
+  await expect(page.getByTestId('next')).toContainText('Daarna · Blok 2 · 10:00');
   await page.clock.runFor(3 * MIN);
   await expect(remaining(page)).toHaveText('07:00');
 
-  await page.getByRole('button', { name: '❚❚ Pauze' }).click();
+  await page.getByRole('button', { name: 'Pauze' }).click();
   await page.clock.runFor(2 * MIN);
   await expect(remaining(page)).toHaveText('07:00');
   await expect(page.locator('.now-sub')).toHaveText('van 10:00 · gepauzeerd');
-  await page.getByRole('button', { name: '▶ Hervat' }).click();
+  await page.getByRole('button', { name: 'Hervat' }).click();
   await page.clock.runFor(7 * MIN + 500);
-  await expect(nowLabel(page)).toHaveText('NU · OMBOUWEN'); // B47
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 2'); // B47, directly to the next block (B139)
   expect(await signals(page)).toEqual({ beeps: 1, vibrations: 1 }); // B44
 
-  await page.getByRole('button', { name: 'Volgende ▸▸' }).click(); // K10
-  await expect(nowLabel(page)).toHaveText('NU · BLOK 2');
+  await page.getByRole('button', { name: 'Volgende' }).click(); // K10
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 3');
   expect(await signals(page)).toEqual({ beeps: 1, vibrations: 1 }); // no signal on a tap
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-  await expect(nowLabel(page)).toHaveText('NU · OMBOUWEN');
-  await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 2');
+  await page.getByRole('button', { name: 'Volgende' }).click();
   await page.clock.runFor(5_500);
   await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toHaveCount(0);
   await expectNoCspViolations(page);
@@ -184,9 +183,8 @@ test('AC-33: counts down, automatically on with a signal, pause/resume, "Volgend
 test('AC-04, AC-33, B75: the match is one block of 15:00, no signal at 7:30, a signal at the end', async ({ page }) => {
   await setup(page, { count: 5 });
   await startRun(page);
-  await page.clock.runFor(39 * MIN + 500); // to the changeover before the match
-  await page.clock.runFor(2 * MIN);
-  await expect(nowLabel(page)).toHaveText('NU · PARTIJ');
+  await page.clock.runFor(40 * MIN + 500); // after 4 blocks (B139)
+  await expect(nowLabel(page)).toHaveText('Nu · Partij');
   await expect(page.locator('.now-name')).toHaveText('3 tegen 2');
   await expect(remaining(page)).toHaveText('15:00');
   const before = await signals(page);
@@ -194,10 +192,10 @@ test('AC-04, AC-33, B75: the match is one block of 15:00, no signal at 7:30, a s
   await expect(remaining(page)).toHaveText('07:29');
   expect(await signals(page)).toEqual(before);
   await page.clock.runFor(7 * MIN + 29_000);
-  await expect(nowLabel(page)).toHaveText('NU · AFSLUITING');
+  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
   expect((await signals(page)).vibrations).toBe(before.vibrations + 1);
-  await expect(page.locator('.now-sub')).toHaveText('van 4:00 · daarna klaar');
-  await expect(page.getByTestId('next')).toHaveText('Training klaar');
+  await expect(page.locator('.now-sub')).toHaveText('van 5:00 · daarna klaar');
+  await expect(page.getByTestId('next')).toContainText('Training klaar');
 });
 
 test('B44: only the channel that is on; B63: nothing while hidden, nothing replayed afterwards', async ({ page }) => {
@@ -205,13 +203,13 @@ test('B44: only the channel that is on; B63: nothing while hidden, nothing repla
   await startRun(page);
   await page.clock.runFor(10 * MIN + 500);
   expect(await signals(page)).toEqual({ beeps: 0, vibrations: 1 });
-  await expect(page.getByTestId('status')).toContainText('🔔 geluid uit · 📳 trillen aan');
+  await expect(page.getByTestId('status')).toContainText('geluid uit · trillen aan');
 
   await setHidden(page, true);
-  await page.clock.runFor(15 * MIN); // changeover, block 2 and part of the drink break end while hidden
+  await page.clock.runFor(15 * MIN); // block 2 ends while hidden
   await setHidden(page, false);
   await page.clock.runFor(1_000);
-  await expect(nowLabel(page)).toHaveText('NU · DRINKPAUZE'); // correct stand on return (B57)
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 3'); // correct stand on return (B57)
   expect(await signals(page)).toEqual({ beeps: 0, vibrations: 1 }); // not replayed (B63)
 });
 
@@ -224,10 +222,10 @@ test('AC-42, B57: reload during the run → S12 with Doorgaan and Stoppen', asyn
   await expect(page.getByRole('heading', { name: 'Doorgaan waar je was?' })).toBeVisible();
   await expect(page.locator('.continue-body')).toContainText('Training van ma 14-12 · 6 kinderen');
   await expect(page.locator('.continue-body')).toContainText('Nu: Blok 2 · Testvorm Echo (bron 15 min)');
-  await expect(remaining(page)).toHaveText('09:00');
+  await expect(remaining(page)).toHaveText('07:00');
   await expect(page.locator('.continue-body')).toContainText('De timer is doorgelopen.');
-  await page.getByRole('button', { name: '▶ Doorgaan' }).click();
-  await expect(nowLabel(page)).toHaveText('NU · BLOK 2');
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
+  await expect(nowLabel(page)).toHaveText('Nu · Blok 2');
 
   await page.reload();
   await page.getByRole('button', { name: 'Stoppen, naar het startscherm' }).click();
@@ -278,9 +276,9 @@ test('AC-42, B83, B93: number changed to 7 on the field; after finishing the tra
   await expect(page.locator('.ux-body')).toContainText('Partij wordt 4 tegen 3 op 30 x 15 m.');
   await expect(page.locator('.ux-body')).toContainText('Tip: laat halverwege 1 speler van team wisselen.');
   await page.getByRole('button', { name: 'Klaar' }).click();
-  await page.clock.runFor(41 * MIN + 500);
+  await page.clock.runFor(40 * MIN + 500);
   await expect(page.locator('.now-name')).toHaveText('4 tegen 3'); // the match follows 7 (B83)
-  await page.clock.runFor(19 * MIN);
+  await page.clock.runFor(20 * MIN);
   await expect(page).toHaveURL(/#\/klaar$/);
   await expect(page.locator('.done-body')).toContainText('Training van ma 14-12 · vandaag 7 kinderen');
   await expect(page.locator('.done-body')).toContainText('Gepland 60:00');
@@ -297,14 +295,14 @@ test('AC-42, B83, B93: number changed to 7 on the field; after finishing the tra
 test('S11b: skipped segments are counted (K13); "Volgende" on the closing can be undone', async ({ page }) => {
   await setup(page);
   await startRun(page);
-  for (let i = 0; i < 9; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page).toHaveURL(/#\/klaar$/);
-  await expect(page.locator('.done-body')).toContainText('Gepland 60:00 · 9 onderdelen overgeslagen');
+  await expect(page.locator('.done-body')).toContainText('Gepland 60:00 · 6 onderdelen overgeslagen');
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-  await expect(nowLabel(page)).toHaveText('NU · AFSLUITING');
+  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
 });
 
-test('B105: "Er loopt nog een training" at "▶ Start" in an old tab; "Nee" continues, "Ja" restarts', async ({
+test('B105: "Er loopt nog een training" at "Start" in an old tab; "Nee" continues, "Ja" restarts', async ({
   page,
   context,
 }) => {
@@ -331,12 +329,12 @@ test('B105: "Er loopt nog een training" at "▶ Start" in an old tab; "Nee" cont
   await expect(old.getByTestId('remaining')).toHaveText('10:00');
 });
 
-test('AC-34, FR-20: the cheat sheet per type of segment', async ({ page }) => {
+test('AC-34, FR-20: the cheat sheet per type of segment (blocks, match, closing)', async ({ page }) => {
   await setup(page, { count: 5 });
   await startRun(page);
   const sheet = page.locator('.sheet-body');
   const open = () => page.getByRole('link', { name: /^Spiekbrief/ }).click();
-  const back = () => page.getByRole('link', { name: 'Terug naar timer' }).click();
+  const back = () => page.getByRole('link', { name: /^Terug naar de timer/ }).click();
 
   await open(); // S9 block 1
   await expect(sheet).toHaveAttribute('data-sheet', 'exercise');
@@ -344,45 +342,122 @@ test('AC-34, FR-20: the cheat sheet per type of segment', async ({ page }) => {
   await expect(sheet.locator('.sketch svg')).toBeVisible();
   await expect(sheet.locator('.explanation li')).toHaveCount(2);
   await expect(sheet).toContainText('Materiaal: 8 ballen · 6 hoedjes');
-  await expect(sheet).toContainText('Duur: 10 min (bron: 10 min) · 4–8 kinderen');
-  await expect(sheet.getByRole('link', { name: 'Bron: KNVB Rinus ↗' })).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(sheet).toContainText('Duur: 10 min · 4–8 kinderen'); // W-03: no source duration
+  await expect(sheet.getByRole('link', { name: 'Bron: KNVB Rinus' })).toHaveAttribute('rel', 'noopener noreferrer');
   await back();
 
   await page.clock.runFor(10 * MIN + 500);
-  await open(); // S11a changeover → set up block 2
-  await expect(sheet).toHaveAttribute('data-sheet', 'changeover');
-  await expect(sheet).toContainText('Zet klaar voor blok 2:');
-  await expect(sheet).toContainText('Testvorm Echo (bron 15 min)');
-  await expect(sheet.locator('.sketch svg')).toBeVisible();
-  await expect(sheet).toContainText('Materiaal:');
+  await open(); // a block whose source names 15 min: no "korter gepland" any more (W-03, B145)
+  await expect(sheet.locator('.sheet-name')).toHaveText('Testvorm Echo (bron 15 min)');
+  await expect(sheet).toContainText('Duur: 10 min · 4–8 kinderen');
+  await expect(sheet).not.toContainText('korter gepland');
   await back();
 
-  await page.clock.runFor(2 * MIN);
-  await open(); // S9b: source longer than planned (FR-11, AC-28)
-  await expect(sheet).toContainText('Duur: 10 min gepland. De bron noemt 15 min; dit blok is korter gepland.');
-  await back();
-
-  await page.clock.runFor(10 * MIN);
-  await open(); // drink break: name and duration (B53)
-  await expect(sheet).toHaveAttribute('data-sheet', 'simple');
-  await expect(sheet).toContainText('Drinkpauze · 5:00');
-  await expect(sheet).toContainText('Daarna: Ombouwen · 2:00');
-  await back();
-
-  await page.clock.runFor(17 * MIN);
-  await page.clock.runFor(2 * MIN);
+  await page.clock.runFor(30 * MIN);
   await open(); // S10 match, 5 children
   await expect(sheet).toHaveAttribute('data-sheet', 'match');
-  await expect(page.locator('.uhead h1')).toHaveText('Partij · 15 min');
+  await expect(page.locator('.uhead .head-eyebrow')).toHaveText('Nu'); // K34: two lines
+  await expect(page.getByTestId('sheet-head')).toHaveText('Partij · 15 min');
   await expect(sheet).toContainText('5 kinderen: 3 tegen 2 · veld 30 x 15 m');
   await expect(page.getByTestId('swap-tip')).toHaveText('Tip: laat halverwege 1 speler van team wisselen.'); // AC-21
   await expect(sheet.locator('tbody tr')).toHaveCount(5);
-  await expect(sheet.locator('tr.today')).toContainText('5 ◀');
+  await expect(sheet.locator('tr.today')).toContainText('5');
+  await expect(sheet.locator('tr.today use')).toHaveAttribute('href', '#i-here'); // K37: icon instead of ◀
   await expect(sheet).toContainText('Let op: de bron raadt korte potjes van ca. 3 min aan, met steeds nieuwe teams.'); // AC-23
   await expect(sheet).toContainText('Materiaal: 4 ballen · 2 mini-doeltjes · 6 hesjes · 10 hoedjes');
-  await expect(sheet.getByRole('link', { name: 'Bron: KNVB Rinus ↗' })).toBeVisible();
-  // B43: in one glance, without scrolling
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+  await expect(sheet.getByRole('link', { name: 'Bron: KNVB Rinus' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true); // B43
+  await back();
+
+  await page.clock.runFor(15 * MIN);
+  await open(); // closing: name and duration (B53), then "Training klaar" (B105)
+  await expect(sheet).toHaveAttribute('data-sheet', 'simple');
+  await expect(sheet).toContainText('Afsluiting · 5:00');
+  await expect(sheet).toContainText('Daarna: Training klaar');
+});
+
+test('AC-51 (B139, B140): blocks 1–4, match, closing; no changeover or drink break; no "zet klaar" and no drink tip', async ({
+  page,
+}) => {
+  await setup(page, { count: 6 });
+  await startRun(page);
+  const seen: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    seen.push((await nowLabel(page).textContent())!.trim()); // capitals are CSS (Kalklijn)
+    await page.getByRole('link', { name: /^Spiekbrief/ }).click();
+    const text = await page.locator('.ux-screen').innerText();
+    expect(text).not.toMatch(/zet klaar|ombouw|drink/i);
+    await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
+    expect(await page.locator('.ux-screen').innerText()).not.toMatch(/ombouw|drink/i);
+    await page.getByRole('button', { name: 'Volgende' }).click();
+  }
+  expect(seen).toEqual(['Nu · Blok 1', 'Nu · Blok 2', 'Nu · Blok 3', 'Nu · Blok 4', 'Nu · Partij', 'Nu · Afsluiting']);
+  await expect(page).toHaveURL(/#\/klaar$/);
+});
+
+test('AC-52 (B142, B150): DAARNA opens the cheat sheet of the next segment at every transition; not during match and closing', async ({
+  page,
+}) => {
+  await setup(page, { count: 5 });
+  await startRun(page);
+  const next = page.getByTestId('next');
+  const expected: [string, string, string][] = [
+    ['Daarna · Blok 2 · 10:00', 'Testvorm Echo (bron 15 min)', 'Daarna · Blok 2 · 10 min'],
+    ['Daarna · Blok 3 · 10:00', 'Testvorm Charlie (twee maten)', 'Daarna · Blok 3 · 10 min'],
+    ['Daarna · Blok 4 · 10:00', 'Testvorm India', 'Daarna · Blok 4 · 10 min'],
+    ['Daarna · Partij · 15:00', '3 tegen 2', 'Daarna · Partij · 15 min'],
+  ];
+  for (const [i, [head, name, sheetHead]] of expected.entries()) {
+    await expect(next).toContainText(head);
+    await expect(next).toContainText(name);
+    await expect(next).toContainText('Tik voor de spiekbrief');
+    const box = (await next.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(56);
+    await next.click();
+    await expect(page.locator('.uhead .head-eyebrow')).toHaveText('Daarna'); // K34: two lines
+    await expect(page.getByTestId('sheet-head')).toHaveText(sheetHead.replace('Daarna · ', ''));
+    // AC-52: all fields of FR-20 on the sheet of the next segment
+    const sheet = page.locator('.sheet-body');
+    await expect(sheet.locator('.sketch svg')).toBeVisible();
+    await expect(sheet.locator('.explanation li').first()).toBeVisible();
+    await expect(sheet).toContainText('Materiaal:');
+    await expect(sheet.getByRole('link', { name: 'Bron: KNVB Rinus' })).toBeVisible();
+    if (i < 3) await expect(sheet).toContainText('Duur: 10 min');
+    if (i === 3) {
+      await expect(sheet).toContainText('5 kinderen: 3 tegen 2 · veld 30 x 15 m');
+      await expect(sheet.locator('tbody tr')).toHaveCount(5); // team setup table
+    }
+    const before = await page.getByTestId('sheet-time').innerText();
+    await page.clock.runFor(2_000);
+    await expect(page.getByTestId('sheet-time')).not.toHaveText(before); // the timer runs on
+    await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
+    await page.clock.runFor(10 * MIN);
+  }
+  // during the match: DAARNA = closing, not tappable; during the closing: "Training klaar", not tappable
+  await expect(nowLabel(page)).toHaveText('Nu · Partij');
+  await expect(next).toHaveText(/Daarna\s*Afsluiting · 5:00/);
+  await expect(page.locator('a[data-testid="next"]')).toHaveCount(0);
+  await page.clock.runFor(15 * MIN);
+  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
+  await expect(next).toHaveText(/Daarna\s*Training klaar/);
+  await expect(page.locator('a[data-testid="next"]')).toHaveCount(0);
+});
+
+test('B142: a "Daarna" cheat sheet that is left open becomes the normal sheet when its segment starts', async ({
+  page,
+}) => {
+  await setup(page);
+  await startRun(page);
+  await page.getByTestId('next').click();
+  const eyebrow = page.locator('.uhead .head-eyebrow');
+  const head = page.getByTestId('sheet-head');
+  await expect(eyebrow).toHaveText('Daarna');
+  await expect(head).toHaveText('Blok 2 · 10 min');
+  await page.clock.runFor(10 * MIN + 500);
+  await expect(eyebrow).toHaveText('Nu');
+  await expect(head).toHaveText('Blok 2 · 10 min');
+  await page.clock.runFor(10 * MIN);
+  await expect(head).toHaveText('Blok 3 · 10 min'); // past it: the current segment
 });
 
 test('AC-21, AC-22: swap tip on the match sheet at 7, not at 6', async ({ page }) => {
@@ -392,10 +467,10 @@ test('AC-21, AC-22: swap tip on the match sheet at 7, not at 6', async ({ page }
   ] as const) {
     await setup(page, { count: n });
     await startRun(page);
-    await page.clock.runFor(41 * MIN + 500);
+    await page.clock.runFor(40 * MIN + 500);
     await page.getByRole('link', { name: 'Spiekbrief partij' }).click();
     await expect(page.getByTestId('swap-tip')).toHaveCount(tip ? 1 : 0);
-    await page.getByRole('link', { name: 'Terug naar timer' }).click();
+    await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
     await page.getByRole('link', { name: /Instellingen/ }).click();
     await page.getByRole('button', { name: 'Stop training' }).click();
     await page.getByRole('button', { name: 'Ja, stop training' }).click();
@@ -408,59 +483,65 @@ test('AC-36, K20: controls >= 56 px, main buttons 72 px in S6–S12', async ({ p
   const check = async (name: string, mainNames: string[]) => {
     const r = await page.$$eval('.ux-screen button, .ux-screen a', (els) =>
       els.map((e) => ({
-        t: (e as HTMLElement).innerText.trim(),
+        // textContent: the capitals are CSS (Kalklijn), innerText would return "PAUZE"
+        t: (e.textContent ?? '').replace(/\s+/g, ' ').trim(),
         w: e.getBoundingClientRect().width,
         h: e.getBoundingClientRect().height,
       })),
     );
+    const seen = new Set<string>();
     for (const x of r.filter((x) => x.w > 0)) {
       expect(Math.min(x.w, x.h), `${name}: ${x.t}`).toBeGreaterThanOrEqual(56);
-      if (mainNames.includes(x.t)) expect(x.h, `${name}: ${x.t}`).toBeGreaterThanOrEqual(72);
+      if (mainNames.includes(x.t)) {
+        seen.add(x.t);
+        expect(x.h, `${name}: ${x.t}`).toBeGreaterThanOrEqual(72);
+      }
     }
+    expect([...seen].sort(), `${name}: all main buttons measured`).toEqual([...mainNames].sort());
   };
   await page.getByRole('link', { name: 'Aantal' }).click();
   await check('S6', ['Klaar']);
   await page.getByRole('button', { name: 'Klaar' }).click();
   await startRun(page);
-  await check('S7', ['❚❚ Pauze', 'Volgende ▸▸', 'Spiekbrief']);
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
+  await check('S7', ['Pauze', 'Volgende', 'Spiekbrief']);
+  await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
   await check('S9', []);
-  await page.getByRole('link', { name: 'Terug naar timer' }).click();
+  await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
   await page.getByRole('link', { name: /Instellingen/ }).click();
   await check('S7c', ['Stop training']);
   await page.reload();
-  await check('S12', ['▶ Doorgaan']);
-  await page.getByRole('button', { name: '▶ Doorgaan' }).click();
-  for (let i = 0; i < 9; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  await check('S12', ['Doorgaan']);
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await check('S11b', ['Naar het startscherm']);
 });
 
-test('AC-36, B86: contrast in both themes (axe-core); preparation stays light', async ({ page }) => {
+test('AC-36, B144: contrast in both themes (axe-core), whole app', async ({ page }) => {
   for (const theme of ['light', 'dark'] as const) {
     await setup(page, { theme, count: 5 });
     const axe = async (name: string) => {
       const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
       expect(r.violations, `${theme} ${name}`).toEqual([]);
     };
-    expect(await page.locator('.app').getAttribute('data-theme')).toBe('light'); // S2 always light
+    expect(await page.locator('.app').getAttribute('data-theme')).toBe(theme); // B144: S2 follows the theme
     await startRun(page);
     expect(await page.locator('.app').getAttribute('data-theme')).toBe(theme);
     await axe('S7');
-    await page.getByRole('link', { name: 'Spiekbrief' }).click();
+    await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
     await axe('S9');
-    await page.getByRole('link', { name: 'Terug naar timer' }).click();
+    await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
     await page.getByRole('link', { name: /Instellingen/ }).click();
     await axe('S7c');
     await page.getByRole('link', { name: 'Wijzig' }).click();
     await axe('S6');
     await page.getByRole('button', { name: 'Klaar' }).click();
-    await page.clock.runFor(41 * MIN + 500);
+    await page.clock.runFor(40 * MIN + 500);
     await page.getByRole('link', { name: 'Spiekbrief partij' }).click();
     await axe('S10');
     await page.reload();
     await axe('S12');
-    await page.getByRole('button', { name: '▶ Doorgaan' }).click();
-    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+    await page.getByRole('button', { name: 'Doorgaan' }).click();
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende' }).click();
     await axe('S11b');
     await page.getByRole('button', { name: 'Naar het startscherm' }).click();
   }
@@ -478,7 +559,7 @@ test('AC-43: the execution scenario sends only GET for fixed files', async ({ pa
   await page.getByRole('button', { name: 'Klaar' }).click();
   await page.clock.runFor(12 * MIN);
   await page.reload();
-  await page.getByRole('button', { name: '▶ Doorgaan' }).click();
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
   const origin = new URL(appUrl()).origin;
   for (const r of requests) {
     expect(r.method, r.url).toBe('GET');
@@ -486,7 +567,7 @@ test('AC-43: the execution scenario sends only GET for fixed files', async ({ pa
     const u = new URL(r.url);
     expect(u.origin, r.url).toBe(origin);
     expect(u.search, r.url).toBe('');
-    expect(u.pathname, r.url).toMatch(/^\/training\/(assets\/[\w.-]+\.(js|css))?$/);
+    expect(u.pathname, r.url).toMatch(/^\/training\/(assets\/[\w.-]+\.(js|css|woff2))?$/); // B147: own font file
   }
   await expectNoCspViolations(page);
 });
@@ -515,14 +596,14 @@ test('NFR-08, AC-37 (browser side): wake lock held from Start, again after hidde
   await setHidden(page, false);
   await page.clock.runFor(500);
   expect(await wakeLock(page)).toEqual({ requests: 2, held: true });
-  await page.getByRole('button', { name: '❚❚ Pauze' }).click(); // also held while paused (§5.1)
+  await page.getByRole('button', { name: 'Pauze' }).click(); // also held while paused (§5.1)
   expect((await wakeLock(page)).held).toBe(true);
-  await page.getByRole('button', { name: '▶ Hervat' }).click();
-  for (let i = 0; i < 9; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  await page.getByRole('button', { name: 'Hervat' }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page).toHaveURL(/#\/klaar$/);
   expect((await wakeLock(page)).held).toBe(false); // released on finish
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
-  await expect(nowLabel(page)).toHaveText('NU · AFSLUITING');
+  await expect(nowLabel(page)).toHaveText('Nu · Afsluiting');
   expect((await wakeLock(page)).held).toBe(true); // held again after undo
   await page.getByRole('link', { name: /Instellingen/ }).click();
   await page.getByRole('button', { name: 'Stop training' }).click();
@@ -559,7 +640,7 @@ test('B81, B93, AC-34: a pole that is only a marker shows as "hoedje" on the che
   }, PREFIX);
   await page.reload();
   await startRun(page);
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
+  await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
   await expect(page.locator('.sheet-body')).toContainText('Materiaal: 6 ballen · 4 hoedjes');
   const materials = page.locator('.sheet-body p', { hasText: 'Materiaal:' });
   await expect(materials).toHaveText('Materiaal: 6 ballen · 4 hoedjes');
@@ -568,9 +649,9 @@ test('B81, B93, AC-34: a pole that is only a marker shows as "hoedje" on the che
 test('S10 with 8 children: W7 on the match sheet, still in one glance (B43, FR-14)', async ({ page }) => {
   await setup(page, { count: 8 });
   await startRun(page);
-  await page.clock.runFor(41 * MIN + 500);
+  await page.clock.runFor(40 * MIN + 500);
   await page.getByRole('link', { name: 'Spiekbrief partij' }).click();
-  await expect(page.locator('.sheet-body')).toContainText('⚠ Veld 40 x 20 m past niet in 25 x 34 m');
+  await expect(page.locator('.sheet-body')).toContainText('Veld 40 x 20 m past niet in 25 x 34 m');
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
 });
 
@@ -587,18 +668,18 @@ test('AC-35, AC-40: no input fields and no English default texts in S6–S12', a
   await page.getByRole('button', { name: 'Klaar' }).click();
   await startRun(page);
   await scan('S7');
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
+  await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
   await scan('S9');
-  await page.getByRole('link', { name: 'Terug naar timer' }).click();
+  await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
   await page.getByRole('link', { name: /Instellingen/ }).click();
   await scan('S7c');
-  await page.clock.runFor(41 * MIN + 500);
+  await page.clock.runFor(40 * MIN + 500);
   await page.goto(appUrl() + '#/uitvoeren/spiekbrief');
   await scan('S10');
   await page.reload();
   await scan('S12');
-  await page.getByRole('button', { name: '▶ Doorgaan' }).click();
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  await page.getByRole('button', { name: 'Doorgaan' }).click();
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await scan('S11b');
 });
 
@@ -627,7 +708,7 @@ test('B120: the number for today survives a reload before the start, not another
   await page.getByRole('button', { name: '8', exact: true }).click();
   await page.getByRole('button', { name: 'Klaar' }).click();
   await startRun(page);
-  for (let i = 0; i < 9; i++) await page.getByRole('button', { name: 'Volgende ▸▸' }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Volgende' }).click();
   await page.getByRole('button', { name: 'Naar het startscherm' }).click();
   expect(await key()).toBeNull();
   await expect(page.locator('.card-last')).not.toContainText('vandaag');
@@ -675,46 +756,52 @@ test('B128 points 1, 2, 4, 6: worst case on the timer: two status lines, sound b
   }, PREFIX);
   await page.reload();
   await startRun(page);
-  await page.clock.runFor(10 * MIN + 500); // changeover; DAARNA = block 2 with the long name
+  // block 1 runs; DAARNA = block 2 with the long name
   const status = page.getByTestId('status');
-  await expect(status.locator('.status-line-1')).toHaveText('🔔 geluid aan · 📳 trillen werkt niet');
-  await expect(status.locator('.status-line-2')).toHaveText('⚠ scherm kan uitgaan');
+  await expect(status.locator('.status-line-1')).toHaveText('geluid aan · trillen werkt niet');
+  await expect(status.locator('.status-line-2')).toHaveText('scherm kan uitgaan');
   await expect(status.locator('.status-line-2')).toHaveClass(/status-warn/);
+  // the layout itself: two lines, and the warning colour (not grey)
+  const l1 = (await status.locator('.status-line-1').boundingBox())!;
+  const l2 = (await status.locator('.status-line-2').boundingBox())!;
+  expect(l2.y).toBeGreaterThanOrEqual(l1.y + l1.height - 1);
+  const colours = await status.evaluate((el) => [
+    getComputedStyle(el.querySelector('.status-line-1')!).color,
+    getComputedStyle(el.querySelector('.status-line-2')!).color,
+  ]);
+  expect(colours[1]).not.toBe(colours[0]);
   await expect(status).not.toContainText('trillen aan');
-  await expect(page.getByRole('button', { name: '⚠ Geluid geblokkeerd · tik hier' })).toBeVisible();
-  await expect(page.getByTestId('next')).toHaveText('Blok 2 · Testvorm Hotel (pion als markering) · 10:00');
-  const nextButton = page.getByRole('button', { name: 'Volgende ▸▸' });
+  await expect(page.getByRole('button', { name: 'Geluid geblokkeerd · tik hier' })).toBeVisible();
+  await expect(page.getByTestId('next')).toContainText('Daarna · Blok 2 · 10:00');
+  await expect(page.getByTestId('next')).toContainText('Testvorm Hotel (pion als markering)');
+  const nextButton = page.getByRole('button', { name: 'Volgende' });
   const before = await nextButton.boundingBox();
   await nextButton.click();
-  await expect(page.getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
-  const after = await page.getByRole('button', { name: 'Volgende ▸▸' }).boundingBox();
+  const undo = page.getByRole('button', { name: 'Ongedaan maken' });
+  const blocked = page.getByRole('button', { name: 'Geluid geblokkeerd · tik hier' });
+  await expect(undo).toBeVisible();
+  await expect(blocked).toHaveCount(0); // B154: "Ongedaan maken" takes its place for 5 s
+  const after = await page.getByRole('button', { name: 'Volgende' }).boundingBox();
   expect(after).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
+  // B154: after the 5 s the blocked-sound button is back in the same place, and it still works
+  await page.clock.runFor(5_500);
+  await expect(undo).toHaveCount(0);
+  await expect(blocked).toBeVisible();
+  expect(await page.getByRole('button', { name: 'Volgende' }).boundingBox()).toEqual(before);
+  await page.evaluate(() => ((window as unknown as { __allowAudio: boolean }).__allowAudio = true));
+  await blocked.click();
+  await expect(blocked).toHaveCount(0);
 });
 
-test('B128 point 4: DAARNA before the match shows the setup of today', async ({ page }) => {
-  await setup(page, { count: 5 });
-  await startRun(page);
-  await page.clock.runFor(39 * MIN + 500);
-  await expect(page.getByTestId('next')).toHaveText('Partij · 3 tegen 2 · 15:00');
-});
-
-test('B128 points 12, 13: S11a before the match with setup and field; closing sheet with "Daarna: Training klaar"', async ({
+test('B128 point 4 (ontwerp v4): DAARNA before the match shows "Partij · 15:00" and the setup of today', async ({
   page,
 }) => {
   await setup(page, { count: 5 });
   await startRun(page);
-  await page.clock.runFor(39 * MIN + 500);
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
-  const sheet = page.locator('.sheet-body');
-  await expect(sheet).toContainText('Zet klaar voor de partij:');
-  await expect(sheet).toContainText('5 kinderen: 3 tegen 2 · veld 30 x 15 m');
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1)).toBe(true);
-  await page.getByRole('link', { name: 'Terug naar timer' }).click();
-  await page.clock.runFor(17 * MIN);
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
-  await expect(sheet).toContainText('Afsluiting · 4:00');
-  await expect(sheet).toContainText('Daarna: Training klaar');
+  await page.clock.runFor(30 * MIN + 500);
+  await expect(page.getByTestId('next')).toContainText('Daarna · Partij · 15:00');
+  await expect(page.getByTestId('next')).toContainText('3 tegen 2');
 });
 
 test('B128 points 8, 10, 14: texts in S6, the legend and S12 while paused', async ({ page }) => {
@@ -723,13 +810,13 @@ test('B128 points 8, 10, 14: texts in S6, the legend and S12 while paused', asyn
   await expect(page.locator('.ux-body')).toContainText('Gemaakt voor 6 kinderen.');
   await page.getByRole('button', { name: 'Klaar' }).click();
   await startRun(page);
-  await page.getByRole('link', { name: 'Spiekbrief' }).click();
+  await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
   const legend = page.locator('.legend');
   await expect(legend).toContainText('lopen'); // the fixture sketch has a 'run' line
   await expect(legend).not.toContainText('┄');
   await expect(legend.locator('svg path.run')).toHaveCount(1);
-  await page.getByRole('link', { name: 'Terug naar timer' }).click();
-  await page.getByRole('button', { name: '❚❚ Pauze' }).click();
+  await page.getByRole('link', { name: /^Terug naar de timer/ }).click();
+  await page.getByRole('button', { name: 'Pauze' }).click();
   await page.reload();
   await expect(page.locator('.continue-body')).toContainText('De timer is gepauzeerd.');
 });
@@ -753,7 +840,7 @@ test('B134 (V8-1): back button during the timer → start screen shows "Er loopt
   await page.clock.runFor(MIN); // the training keeps running meanwhile
   await line.getByRole('button', { name: 'Naar de timer' }).click();
   await expect(page).toHaveURL(/#\/uitvoeren$/);
-  await expect(page.locator('.now-label')).toHaveText('NU · BLOK 1');
+  await expect(page.locator('.now-label')).toHaveText('Nu · Blok 1');
   await expect(page.getByTestId('remaining')).toHaveText('06:00');
   await expect(page.getByTestId('status')).toContainText('scherm blijft aan');
   // after stopping the line is gone
@@ -761,4 +848,21 @@ test('B134 (V8-1): back button during the timer → start screen shows "Er loopt
   await page.getByRole('button', { name: 'Stop training' }).click();
   await page.getByRole('button', { name: 'Ja, stop training' }).click();
   await expect(page.getByTestId('running-line')).toHaveCount(0);
+});
+
+test('B153 points 2, 3, B155 (ontwerp v5): S6 header on two lines; S7c help text as in v5, remaining time in its header', async ({
+  page,
+}) => {
+  await setup(page);
+  await page.getByRole('link', { name: 'Aantal' }).click();
+  await expect(page.locator('.uhead .head-eyebrow')).toHaveText('Vandaag');
+  await expect(page.locator('.uhead .head-title')).toHaveText('Aantal kinderen');
+  await page.getByRole('button', { name: 'Klaar' }).click();
+  await startRun(page);
+  await page.getByRole('link', { name: /Instellingen/ }).click();
+  await expect(page.locator('.ux-body')).toContainText(
+    'De timer loopt door terwijl dit paneel open is. Dit zijn dezelfde instellingen als in Instellingen.',
+  );
+  await expect(page.locator('.ux-body')).not.toContainText('onthouden');
+  await expect(page.locator('.uhead .head-time')).toHaveText(/^\d\d:\d\d$/); // B155: kept
 });

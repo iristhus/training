@@ -34,7 +34,7 @@ export const run = reactive({
   /** "Volgende" can be undone for 5 s (K10). */
   undo: null as Undo | null,
   done: null as Done | null,
-  /** "Er loopt nog een training" (B105): shown at "▶ Start" only (F4-04 open). */
+  /** "Er loopt nog een training" (B105): shown at "Start" only (F4-04 open). */
   confirmRunning: false,
   /** Debug line for the measuring point of B87 (hidden; see debug.ts). */
   tapAt: null as number | null,
@@ -56,14 +56,14 @@ function save(): void {
   app.storageFailed = store.writeFailed;
 }
 
-/** The tap on "▶ Start" or "▶ Doorgaan": sound and screen-on need a user gesture (architectuur §5.1, §5.2). */
+/** The tap on "Start" or "Doorgaan": sound and screen-on need a user gesture (architectuur §5.1, §5.2). */
 function inTap(): void {
   firstTap();
   unlockSound();
   holdScreenOn();
 }
 
-/** "▶ Start" in S2b or S3 (B50: one tap, no intermediate screen). */
+/** "Start" in S2b or S3 (B50: one tap, no intermediate screen). */
 export function startTraining(): void {
   inTap();
   run.tapAt = performance.now();
@@ -96,7 +96,7 @@ export function stopAndStartAgain(): void {
   begin();
 }
 
-/** Dialog "Nee, ga door" and S12 "▶ Doorgaan": back to the timer of the running training. */
+/** Dialog "Nee, ga door" and S12 "Doorgaan": back to the timer of the running training. */
 export function continueRunning(): void {
   inTap();
   run.confirmRunning = false;
@@ -143,7 +143,7 @@ export function undoLast(): void {
   void router?.push('/uitvoeren');
 }
 
-/** S6: the number for today only (B83, B93). Before "▶ Start" it waits for the start. */
+/** S6: the number for today only (B83, B93). Before "Start" it waits for the start. */
 export function setCountToday(n: ChildCount): void {
   if (run.active) {
     run.active = changeCount(toRaw(run.active), n);

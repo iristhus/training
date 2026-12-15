@@ -183,37 +183,38 @@ describe('SVG safety (§2.4)', () => {
   });
 });
 
-describe('count per number of children (AC-50, B82, B93)', () => {
+describe('count per number of children (AC-50, B82, B93, B141)', () => {
   const count = (c: Catalog, read: (p: string) => string | null) =>
     validateCatalog(c, read, { count: 'reviewed', production: false });
 
   it('counts per number at 25 x 34 m; a form without field size counts', () => {
     const { catalog, read } = good();
     const { counts } = count(catalog, read);
-    // alfa, bravo (no size), charlie, delta (6–8), echo, foxtrot (4–6), hotel fit; golf (40x30) does not.
-    expect(counts?.map((c) => c.fitting)).toEqual([6, 6, 7, 6, 6]);
+    // alfa, bravo (no size), charlie, delta (6–8), echo, foxtrot (4–6), hotel, india fit; golf (40x30) does not.
+    expect(counts?.map((c) => c.fitting)).toEqual([7, 7, 8, 7, 7]);
   });
 
-  it('exactly at the minimum: no warning; one below: a warning', () => {
+  it('B141: 3 per number is now below the minimum everywhere (4 for 4, 7, 8; 6 for 5, 6)', () => {
     const l = loadCatalog(FIX + 'catalog-count-low.json');
-    // alfa, bravo, charlie: 3 for every number: minimum for 4, 7, 8; below the minimum (6) for 5 and 6.
+    // alfa, bravo, charlie: 3 for every number.
     const { problems, counts } = count(l.catalog, l.readSketch);
     expect(counts?.map((c) => c.fitting)).toEqual([3, 3, 3, 3, 3]);
+    expect(counts?.map((c) => c.minimum)).toEqual([4, 6, 6, 4, 4]);
     const warnings = problems.filter((p) => p.severity === 'warning').map((p) => p.where);
-    expect(warnings).toEqual(['5 kinderen', '6 kinderen']);
+    expect(warnings).toEqual(['4 kinderen', '5 kinderen', '6 kinderen', '7 kinderen', '8 kinderen']);
     expect(problems.filter((p) => p.severity === 'error')).toEqual([]);
   });
 
-  it('one below the minimum per number: 5 of 6 (5, 6 children) and 2 of 3 (4, 7, 8) warn; exactly 6 and 3 do not', () => {
+  it('B141 boundaries: exactly 6 (5, 6) and 4 (4, 7, 8) give no warning; 5 and 3 do', () => {
     const { catalog, read } = good();
     const fitAll = (id: string) => ({ ...catalog.exercises[0], id, playersMin: 4, playersMax: 8 });
     const forFiveSix = (id: string) => ({ ...catalog.exercises[0], id, playersMin: 5, playersMax: 6 });
     const make = (exercises: Exercise[]) => count({ ...catalog, exercises }, read);
-    const exact = make([fitAll('a'), fitAll('b'), fitAll('c'), forFiveSix('d'), forFiveSix('e'), forFiveSix('f')]);
-    expect(exact.counts?.map((c) => c.fitting)).toEqual([3, 6, 6, 3, 3]);
+    const exact = make([fitAll('a'), fitAll('b'), fitAll('c'), fitAll('g'), forFiveSix('d'), forFiveSix('e')]);
+    expect(exact.counts?.map((c) => c.fitting)).toEqual([4, 6, 6, 4, 4]);
     expect(exact.problems.filter((p) => p.severity !== 'info')).toEqual([]);
-    const below = make([fitAll('a'), fitAll('b'), forFiveSix('d'), forFiveSix('e'), forFiveSix('f')]);
-    expect(below.counts?.map((c) => c.fitting)).toEqual([2, 5, 5, 2, 2]);
+    const below = make([fitAll('a'), fitAll('b'), fitAll('c'), forFiveSix('d'), forFiveSix('e')]);
+    expect(below.counts?.map((c) => c.fitting)).toEqual([3, 5, 5, 3, 3]);
     expect(below.problems.filter((p) => p.severity === 'warning').map((p) => p.where)).toEqual([
       '4 kinderen',
       '5 kinderen',
@@ -245,7 +246,7 @@ describe('count per number of children (AC-50, B82, B93)', () => {
     const { catalog, read } = good();
     catalog.exercises.push({ ...catalog.exercises[0] });
     const r = count(catalog, read);
-    expect(r.counts?.[0].fitting).toBe(6);
+    expect(r.counts?.[0].fitting).toBe(7);
     expect(r.problems.some((p) => p.message.includes('twee keer'))).toBe(true);
   });
 });

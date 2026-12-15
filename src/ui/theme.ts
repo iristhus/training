@@ -8,3 +8,9 @@ export function themeFor(
 ): 'light' | 'dark' {
   return scope === 'app' || isExecution ? chosen : 'light';
 }
+
+/** Puts the theme class on <html> (A13): page background, icons and sketch patterns follow it. */
+export function applyThemeToDocument(theme: 'light' | 'dark', root: HTMLElement = document.documentElement): void {
+  root.classList.toggle('theme-dark', theme === 'dark');
+  root.classList.toggle('theme-light', theme === 'light');
+}

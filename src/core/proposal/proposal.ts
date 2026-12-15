@@ -21,7 +21,7 @@ export interface ProposalInput {
 export interface Repeat {
   block: BlockKey;
   sameAs: BlockKey;
-  /** Number of fitting exercises (N < 3). */
+  /** Number of fitting exercises (N < 4). */
   fitting: number;
 }
 
@@ -52,9 +52,10 @@ export function makeProposal(input: ProposalInput): ProposalResult {
 
   const ids = fitting.map((e) => e.id);
   let chosen: string[];
-  if (ids.length >= 3) {
+  const B = BLOCK_KEYS.length; // 4 blocks (B139)
+  if (ids.length >= B) {
     if (previous) {
-      // Step 4 (FR-23 rule 3, AC-47): first min(3, N − 3) exercises outside the previous proposal,
+      // Step 4 (FR-23 rule 3, AC-47): first min(4, N − 4) exercises outside the previous proposal,
       // the rest from the previous one. An exercise of the previous proposal that no longer fits
       // (count or room changed) is not taken; then the rest is filled from the other fitting ones.
       const prev = new Set(BLOCK_KEYS.map((k) => previous.segments[k].exerciseId));
@@ -66,16 +67,16 @@ export function makeProposal(input: ProposalInput): ProposalResult {
         ids.filter((id) => prev.has(id)),
         rng,
       );
-      chosen = shuffle([...fresh, ...old].slice(0, 3), rng);
+      chosen = shuffle([...fresh, ...old].slice(0, B), rng);
     } else {
-      // Step 3 (AC-46): three different exercises.
-      chosen = shuffle(ids, rng).slice(0, 3);
+      // Step 3 (AC-46): four different exercises.
+      chosen = shuffle(ids, rng).slice(0, B);
     }
   } else {
-    // N < 3: repetition allowed (FR-23 rule 2), with as few repeats as possible.
+    // N < 4: repetition allowed (FR-23 rule 2), with as few repeats as possible.
     const all = shuffle(ids, rng);
     chosen = [...all];
-    while (chosen.length < 3) chosen.push(all[Math.floor(rng() * all.length)]);
+    while (chosen.length < B) chosen.push(all[Math.floor(rng() * all.length)]);
     chosen = shuffle(chosen, rng);
   }
 
@@ -85,20 +86,17 @@ export function makeProposal(input: ProposalInput): ProposalResult {
     if (first < i) repeats.push({ block, sameAs: BLOCK_KEYS[first], fitting: ids.length });
   });
 
-  // Step 5: standard distribution (FR-10) and the match (FR-08); W7 at the match is allowed (FR-14).
+  // Step 5: standard distribution (FR-10, B139) and the match (FR-08); W7 at the match is allowed (FR-14).
   const d = STANDARD_DURATIONS;
   const training: Training = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     childCount: count,
     createdAt: input.createdAt,
     segments: {
       block1: { durationSeconds: d.block1, exerciseId: chosen[0] },
-      changeover1: { durationSeconds: d.changeover1 },
       block2: { durationSeconds: d.block2, exerciseId: chosen[1] },
-      drinkBreak: { durationSeconds: d.drinkBreak },
-      changeover2: { durationSeconds: d.changeover2 },
       block3: { durationSeconds: d.block3, exerciseId: chosen[2] },
-      changeover3: { durationSeconds: d.changeover3 },
+      block4: { durationSeconds: d.block4, exerciseId: chosen[3] },
       match: { durationSeconds: MATCH_SECONDS },
       closing: { durationSeconds: d.closing },
     },

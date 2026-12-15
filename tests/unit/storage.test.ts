@@ -4,7 +4,7 @@ import { AppStore, DEFAULT_SETTINGS, KEYS, MemoryKeyValue, type KeyValue } from 
 import { start } from '../../src/core/timer/timer';
 import { training } from './helpers';
 
-const t = training(['fx-alfa', 'fx-charlie', 'fx-hotel'], 6);
+const t = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india'], 6);
 
 describe('keys with the prefix o7:/training/ (B84, R18)', () => {
   it('four keys (B120)', () => {
@@ -140,5 +140,61 @@ describe('number for today before the start (B83, B120)', () => {
       kv.setItem(KEYS.countToday, raw);
       expect(new AppStore(kv).loadCountToday('2026-12-15')).toBeNull();
     }
+  });
+});
+
+describe('W-02 (B139): stored data of schemaVersion 1 (9 segments) is discarded, without a crash (architectuur §2.2)', () => {
+  const v1Training = {
+    schemaVersion: 1,
+    childCount: 6,
+    createdAt: '2026-12-15 10:00',
+    segments: {
+      block1: { durationSeconds: 600, exerciseId: 'fx-alfa' },
+      changeover1: { durationSeconds: 120 },
+      block2: { durationSeconds: 600, exerciseId: 'fx-charlie' },
+      drinkBreak: { durationSeconds: 300 },
+      changeover2: { durationSeconds: 120 },
+      block3: { durationSeconds: 600, exerciseId: 'fx-hotel' },
+      changeover3: { durationSeconds: 120 },
+      match: { durationSeconds: 900 },
+      closing: { durationSeconds: 240 },
+    },
+  };
+  it('an old last training is thrown away; the settings and the number for today stay', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.lastTraining, JSON.stringify(v1Training));
+    const settings = { ...DEFAULT_SETTINGS, theme: 'dark' as const };
+    kv.setItem(KEYS.settings, JSON.stringify(settings));
+    kv.setItem(KEYS.countToday, JSON.stringify({ schemaVersion: 1, count: 7, date: '2026-12-15' }));
+    const a = new AppStore(kv);
+    expect(a.loadLastTraining()).toBeNull();
+    expect(kv.getItem(KEYS.lastTraining)).toBeNull();
+    expect(a.loadSettings()).toEqual(settings);
+    expect(a.loadCountToday('2026-12-15')).toBe(7);
+  });
+  it('an old active session is thrown away (no S12)', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(
+      KEYS.active,
+      JSON.stringify({
+        schemaVersion: 1,
+        snapshot: v1Training,
+        exercises: [],
+        countToday: 6,
+        currentIndex: 3,
+        segmentStartedAt: 0,
+        pausedAt: null,
+        skipped: 0,
+      }),
+    );
+    expect(new AppStore(kv).loadActive()).toBeNull();
+    expect(kv.getItem(KEYS.active)).toBeNull();
+  });
+  it('a v2 shape with a v1 number, or the other way around, is also rejected', () => {
+    const kv = new MemoryKeyValue();
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...t, schemaVersion: 1 }));
+    expect(new AppStore(kv).loadLastTraining()).toBeNull();
+    kv.setItem(KEYS.lastTraining, JSON.stringify({ ...v1Training, schemaVersion: 2 }));
+    expect(new AppStore(kv).loadLastTraining()).toBeNull();
   });
 });

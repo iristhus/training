@@ -16,7 +16,7 @@ import { fixture, training, withDuration, withExercise } from './helpers';
 const cat = fixture();
 const room = DEFAULT_ROOM; // 34 x 25
 const rotated = { length: 25, width: 34 };
-const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel']);
+const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india']);
 const codes = (t = base, count: ChildCount = 6, r = room) => warnings(check(t, r, count, cat)).map((f) => f.code);
 const infoCodes = (t = base, count: ChildCount = 6, r = room) =>
   check(t, r, count, cat)
@@ -32,25 +32,23 @@ describe('AC-19: a training without deviations has no warning', () => {
 describe('W1 (H1, AC-14): total is not 60:00', () => {
   it('60:00 gives no W1', () => expect(codes()).not.toContain('W1'));
   it('59:00 gives W1 with the real total', () => {
-    const f = check(withDuration(base, 'closing', 180), room, 6, cat);
+    const f = check(withDuration(base, 'closing', 240), room, 6, cat);
     expect(f).toContainEqual({ level: 'warning', code: 'W1', segment: null, totalSeconds: 3540 });
   });
   it('61:00 gives W1', () => {
-    const f = check(withDuration(base, 'closing', 300), room, 6, cat);
+    const f = check(withDuration(base, 'closing', 360), room, 6, cat);
     expect(f).toContainEqual({ level: 'warning', code: 'W1', segment: null, totalSeconds: 3660 });
   });
   it('restoring 60:00 removes W1 (AC-14)', () => {
-    const t = withDuration(withDuration(base, 'closing', 180), 'closing', 240);
+    const t = withDuration(withDuration(base, 'closing', 240), 'closing', 300);
     expect(codes(t)).toEqual([]);
   });
 });
 
-describe('W2 (B08, AC-15): no drink break', () => {
-  it('0 min gives W2', () => expect(codes(withDuration(base, 'drinkBreak', 0))).toContain('W2'));
-  it('1 min gives no W2', () => expect(codes(withDuration(base, 'drinkBreak', 60))).not.toContain('W2'));
-  it('W2 is at the drink break segment', () => {
-    const f = check(withDuration(base, 'drinkBreak', 0), room, 6, cat);
-    expect(findingsFor(f, 'drinkBreak').map((x) => x.code)).toEqual(['W2']);
+describe('W2 fell away with W-02 (B139): there is no drink break', () => {
+  it('no W2 code can occur; a training has exactly the 6 segments of FR-09', () => {
+    expect(Object.keys(base.segments)).toEqual(['block1', 'block2', 'block3', 'block4', 'match', 'closing']);
+    expect(check(base, room, 6, cat).map((f) => f.code)).not.toContain('W2');
   });
 });
 
@@ -60,7 +58,7 @@ describe('W4 (B15-1, AC-17): block longer than 10:00', () => {
     const f = check(withDuration(base, 'block2', 660), room, 6, cat);
     expect(f).toContainEqual({ level: 'warning', code: 'W4', segment: 'block2', durationSeconds: 660 });
   });
-  it.each(['block1', 'block3'] as const)('also for %s', (k) => {
+  it.each(['block1', 'block3', 'block4'] as const)('also for %s', (k) => {
     expect(codes(withDuration(base, k, 660))).toContain('W4');
   });
 });
@@ -159,17 +157,9 @@ describe('info (R04): not a warning, not counted for AC-19', () => {
     const f = check(withExercise(base, 'block2', 'fx-bravo'), room, 6, cat);
     expect(f).toContainEqual({ level: 'info', code: 'noFieldSize', segment: 'block2' });
   });
-  it('source duration longer than planned (FR-11, AC-28), boundary at equal', () => {
-    const t = withExercise(base, 'block1', 'fx-echo'); // source 15 min
-    expect(check(t, room, 6, cat)).toContainEqual({
-      level: 'info',
-      code: 'sourceDuration',
-      segment: 'block1',
-      sourceSeconds: 900,
-      plannedSeconds: 600,
-    });
-    expect(infoCodes(withDuration(t, 'block1', 900))).not.toContain('sourceDuration');
-    expect(infoCodes(base)).not.toContain('sourceDuration'); // source 10 min, planned 10
+  it('FR-11 fell away (W-03, B145): no source-duration info, also when the source is longer', () => {
+    const t = withExercise(base, 'block1', 'fx-echo'); // source 15 min, planned 10
+    expect(infoCodes(t)).not.toContain('sourceDuration');
   });
   it('an exercise that is no longer in the catalog (architectuur §3.5)', () => {
     const gone = withExercise(base, 'block3', 'fx-bestaat-niet');
@@ -195,19 +185,17 @@ describe('AC-44: the match stays 15:00 when other segments change', () => {
   });
 });
 
-describe('S4 example A: 5 children, W1 57:00, W2, W4 at block 2, W5 at block 3', () => {
-  it('gives exactly these four warnings in the S4 order', () => {
+describe('S4 example A (ontwerp v4): 5 children, W1 62:00, W4 at block 2, W5 at block 3', () => {
+  it('gives exactly these three warnings in the S4 order', () => {
     let t = withExercise(base, 'block3', 'fx-delta');
     t = withDuration(t, 'block2', 720);
-    t = withDuration(t, 'drinkBreak', 0);
     const w = warnings(check(t, room, 5, cat));
     expect(w.map((f) => [f.code, f.segment])).toEqual([
       ['W1', null],
-      ['W2', 'drinkBreak'],
       ['W4', 'block2'],
       ['W5', 'block3'],
     ]);
-    expect(w[0]).toMatchObject({ totalSeconds: 3420 });
+    expect(w[0]).toMatchObject({ totalSeconds: 3720 });
   });
 });
 

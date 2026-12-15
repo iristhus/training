@@ -31,7 +31,7 @@ test('AC-38, NFR-09: a proposal in 2 taps, and in 3 taps via S2c', async ({ page
   await chooseAndPropose(page, 6); // taps 1 and 2
   await expect(page).toHaveURL(/#\/voorstel$/);
   await expect(page.getByRole('heading', { name: 'Voorstel' })).toBeVisible();
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen');
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
 
   await page.goto(appUrl());
   await expect(page.getByText('Laatst gemaakte training')).toBeVisible();
@@ -63,31 +63,30 @@ test('AC-20: only 4–8 can be chosen', async ({ page }) => {
   await expect(chips).toHaveText(['4', '5', '6', '7', '8']);
 });
 
-test('AC-14, AC-15, AC-17: W1, W2 and W4 appear and disappear; starting stays possible', async ({ page }) => {
+test('AC-14, AC-17: W1 and W4 appear and disappear; starting stays possible (W2 fell away, B139)', async ({ page }) => {
   const done = watchConsole(page);
   await page.goto(appUrl());
   await chooseAndPropose(page, 6);
 
   // W1 (AC-14)
   await row(page, 'closing').getByRole('button', { name: '1 minuut korter' }).click();
-  await expect(summary(page)).toContainText('⚠ 1 afwijking.');
+  await expect(summary(page)).toContainText('1 afwijking.');
   await expect(summary(page)).toContainText('Totaal 59:00 min (eis: 60 min)');
   await expect(page.getByTestId('start')).toBeVisible();
   await row(page, 'closing').getByRole('button', { name: '1 minuut langer' }).click();
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen');
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
 
-  // W2 (AC-15)
-  for (let i = 0; i < 5; i++) await row(page, 'drinkBreak').getByRole('button', { name: '1 minuut korter' }).click();
-  await expect(summary(page)).toContainText('Geen drinkpauze (eis: drinkpauze)');
-  await expect(row(page, 'drinkBreak')).toContainText('⚠ Geen drinkpauze (eis: drinkpauze)');
+  // K08: restore the standard distribution (FR-10, B139)
+  for (let i = 0; i < 3; i++) await row(page, 'block4').getByRole('button', { name: '1 minuut korter' }).click();
+  await expect(summary(page)).toContainText('Totaal 57:00 min (eis: 60 min)');
   await page.getByRole('button', { name: 'Herstel standaardverdeling' }).click(); // K08
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen');
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
   await expect(page.getByRole('button', { name: 'Herstel standaardverdeling' })).toHaveCount(0);
 
   // W4 (AC-17)
   await row(page, 'block2').getByRole('button', { name: '1 minuut langer' }).click();
   await expect(summary(page)).toContainText('Blok 2: 11:00 min (eis: blok ≤ 10 min)');
-  await expect(row(page, 'block2')).toContainText('⚠ Meer dan 10 min (eis: blok ≤ 10 min)');
+  await expect(row(page, 'block2')).toContainText('Meer dan 10 min (eis: blok ≤ 10 min)');
   await row(page, 'block2').getByRole('button', { name: '1 minuut korter' }).click();
   await expect(row(page, 'block2')).not.toContainText('Meer dan 10 min');
   await expectNoCspViolations(page);
@@ -101,14 +100,14 @@ test('AC-18, AC-29: replace a block from "Met waarschuwing" → W5; back to "Pas
   await expect(page.getByRole('heading', { name: 'Vervang blok 3' })).toBeVisible();
   await page.getByRole('tab', { name: /Met waarsch/ }).click();
   const delta = page.locator('[data-exercise="fx-delta"]');
-  await expect(delta).toContainText('⚠ Voor 6–8 kinderen, je hebt er 5');
+  await expect(delta).toContainText('Voor 6–8 kinderen, je hebt er 5');
   await delta.getByRole('button', { name: 'Kies' }).click();
   await expect(page).toHaveURL(/#\/voorstel$/);
   await expect(summary(page)).toContainText('Blok 3: voor 6–8 kinderen, je hebt er 5');
   await expect(row(page, 'block3')).toContainText('Testvorm Delta');
   // AC-18: changing the number of children so that it fits again removes W5
   await page.getByRole('button', { name: '6', exact: true }).click();
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen');
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
 });
 
 test('replace panel: sketch and explanation on tap; source link safe (FR-21)', async ({ page }) => {
@@ -119,7 +118,7 @@ test('replace panel: sketch and explanation on tap; source link safe (FR-21)', a
   await card.locator('.cand-name').click();
   await expect(card.locator('.sketch svg')).toBeVisible();
   await expect(card.locator('.explanation li')).toHaveCount(2);
-  const link = card.getByRole('link', { name: 'Bron: KNVB Rinus ↗' });
+  const link = card.getByRole('link', { name: 'Bron: KNVB Rinus' });
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(link).toHaveAttribute('target', '_blank');
   await expectNoCspViolations(page);
@@ -131,32 +130,44 @@ test('AC-24, FR-14: 8 children → W7 at the match in the proposal', async ({ pa
   await expect(summary(page)).toContainText(
     'Partijveld 40 x 20 m past niet in je ruimte van 25 x 34 m (eis: past in je ruimte)',
   );
-  await expect(row(page, 'match')).toContainText('⚠ Veld 40 x 20 m past niet in 25 x 34 m');
+  await expect(row(page, 'match')).toContainText('Veld 40 x 20 m past niet in 25 x 34 m');
   await page.getByRole('button', { name: '6', exact: true }).click(); // W7 disappears again
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen');
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
 });
 
 test('AC-21, AC-22: match setup per number of children in S3', async ({ page }) => {
   await page.goto(appUrl());
   await chooseAndPropose(page, 7);
   await expect(row(page, 'match')).toContainText('4 tegen 3 · 30 x 15 m');
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen'); // no W7 at 7 (AC-22)
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19) // no W7 at 7 (AC-22)
   await page.getByRole('button', { name: '4', exact: true }).click();
   await expect(row(page, 'match')).toContainText('2 tegen 2 · 20 x 10 m');
 });
 
-test('AC-28: a block whose source names more than 10 min shows the source duration and "korter gepland"', async ({
+test('W-03 (B145, B146): no noise texts on S2b and S3; no source duration and no source link in the proposal', async ({
   page,
 }) => {
   await page.goto(appUrl());
   await chooseAndPropose(page, 6);
-  // The random proposal may already have fx-echo in block 1; the replace panel then does not list it.
+  // put fx-echo (source 15 min) in block 1, unless the random proposal already has it there
   if (!(await row(page, 'block1').innerText()).includes('Testvorm Echo')) {
     await row(page, 'block1').getByRole('link', { name: 'Vervang' }).click();
     await page.locator('[data-exercise="fx-echo"]').getByRole('button', { name: 'Kies' }).click();
   }
-  await expect(row(page, 'block1')).toContainText('bron 15 min');
-  await expect(row(page, 'block1')).toContainText('Bron noemt 15 min, hier korter gepland');
+  const main = page.locator('main');
+  for (const noise of [
+    /voldoet aan alle eisen/i,
+    /onthouden/i,
+    /korter gepland/i,
+    /Bron noemt \d+ min|\(bron: |\bbron \d+ min\b(?!\))/i,
+    /Kiest zo veel mogelijk/i,
+    /rinus\.knvb\.nl/i,
+  ]) {
+    await expect(main).not.toContainText(noise);
+  }
+  await expect(page.locator('main a[href*="knvb"]')).toHaveCount(0);
+  await page.goto(appUrl() + '#/');
+  await expect(page.locator('.card-last')).not.toContainText(/voldoet/i);
 });
 
 test('AC-44: no control for the match duration; other changes keep it at 15:00', async ({ page }) => {
@@ -189,7 +200,7 @@ test('AC-42 (partly): reload brings back settings and the last training; a clean
   await page.getByRole('link', { name: 'Instellingen' }).click();
   await page.getByRole('button', { name: '1 meter korter' }).click();
   await page.getByRole('button', { name: 'Donker' }).click();
-  await page.getByRole('group', { name: '🔔 Geluid' }).getByRole('button', { name: 'Uit' }).click();
+  await page.getByRole('group', { name: 'Geluid' }).getByRole('button', { name: 'Uit' }).click();
   await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
   await chooseAndPropose(page, 5);
   await row(page, 'block1').getByRole('button', { name: '1 minuut korter' }).click();
@@ -198,12 +209,12 @@ test('AC-42 (partly): reload brings back settings and the last training; a clean
   await page.reload();
   await page.goto(appUrl());
   await expect(page.getByText('Gemaakt op')).toContainText('5 kinderen');
-  await expect(page.getByText('⚠ 1 afwijking')).toBeVisible();
+  await expect(page.getByText('1 afwijking')).toBeVisible();
   expect(await blockIds(page)).toEqual(ids);
   await page.getByRole('link', { name: 'Instellingen' }).click();
   await expect(page.getByRole('group', { name: 'Lengte' })).toContainText('33 m');
   await expect(page.getByRole('button', { name: 'Donker' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('group', { name: '🔔 Geluid' }).getByRole('button', { name: 'Uit' })).toHaveAttribute(
+  await expect(page.getByRole('group', { name: 'Geluid' }).getByRole('button', { name: 'Uit' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -216,19 +227,23 @@ test('AC-42 (partly): reload brings back settings and the last training; a clean
   await other.close();
 });
 
-test('B86: with the dark theme on, S1–S4 stay light; execution mode follows the theme', async ({ page }) => {
+test('B144: the dark theme applies to the whole app, S1–S4 included; light is the start value (B116)', async ({
+  page,
+}) => {
   await page.goto(appUrl());
+  const theme = () => page.locator('.app').getAttribute('data-theme');
+  expect(await theme()).toBe('light'); // B116
   await page.getByRole('link', { name: 'Instellingen' }).click();
   await page.getByRole('button', { name: 'Donker' }).click();
-  const theme = () => page.locator('.app').getAttribute('data-theme');
-  expect(await theme()).toBe('light'); // S1
+  expect(await theme()).toBe('dark'); // S1
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(8, 22, 13)'); // --c-bg dark (Kalklijn)
+  await expect(page.locator('html')).toHaveClass(/theme-dark/); // A13: icons and sketch patterns follow
   await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
-  expect(await theme()).toBe('light'); // S2
+  expect(await theme()).toBe('dark'); // S2
   await chooseAndPropose(page, 6);
-  expect(await theme()).toBe('light'); // S3/S4
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.getByTestId('start').click(); // execution mode (S7)
-  expect(await theme()).toBe('dark');
+  expect(await theme()).toBe('dark'); // S3/S4
+  await page.getByTestId('start').click();
+  expect(await theme()).toBe('dark'); // execution mode
 });
 
 test('AC-45 (B99): room too small for every exercise → S3-M, nothing replaced', async ({ page }) => {
@@ -242,7 +257,7 @@ test('AC-45 (B99): room too small for every exercise → S3-M, nothing replaced'
   await page.reload();
   await chooseAndPropose(page, 6);
   await expect(page).toHaveURL(/#\/geen-voorstel$/);
-  await expect(page.getByRole('alert')).toContainText('⚠ Geen voorstel mogelijk');
+  await expect(page.getByRole('alert')).toContainText('Geen voorstel mogelijk');
   await expect(page.getByRole('alert')).toContainText('Er is geen oefening die past in je ruimte van 8 x 9 m.');
   await expect(page.getByRole('alert')).toContainText('De kleinste oefening in de app vraagt 10 x 10 m.');
   await page.getByRole('link', { name: 'Ruimte wijzigen' }).click();
@@ -305,7 +320,7 @@ test('AC-43 (partly): only GET to the own address, no body, no entered value in 
     const u = new URL(r.url);
     expect(u.origin, r.url).toBe(origin);
     expect(u.search, r.url).toBe('');
-    expect(u.pathname, r.url).toMatch(/^\/training\/(assets\/[\w.-]+\.(js|css))?$/);
+    expect(u.pathname, r.url).toMatch(/^\/training\/(assets\/[\w.-]+\.(js|css|woff2))?$/); // B147: own font file
     // Where an entered value could leak: the URL (checked above), cookies, the referrer, custom headers.
     expect(r.headers.cookie, r.url).toBeUndefined();
     if (r.headers.referer) expect(new URL(r.headers.referer).search, r.url).toBe('');
@@ -326,7 +341,7 @@ test('a failing write: the notice shows once and the app keeps working (architec
   await page.goto(appUrl());
   await chooseAndPropose(page, 6);
   await expect(page.getByRole('status')).toHaveText('Instellingen worden op deze telefoon niet onthouden.');
-  await expect(summary(page)).toHaveText('✓ 60:00 min · voldoet aan alle eisen'); // works in memory
+  await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19) // works in memory
   await row(page, 'closing').getByRole('button', { name: '1 minuut korter' }).click();
   await expect(summary(page)).toContainText('Totaal 59:00 min');
   await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
@@ -348,7 +363,7 @@ test('an exercise that is no longer in the catalog (architectuur §3.5)', async 
   await expect(page.locator('.card-last')).toContainText('Oefening niet meer in de catalogus');
   await page.getByRole('link', { name: 'Aanpassen' }).click();
   await expect(row(page, 'block2')).toContainText('Oefening niet meer in de catalogus');
-  await expect(row(page, 'block2')).toContainText('⚠ Deze oefening staat niet meer in de catalogus.');
+  await expect(row(page, 'block2')).toContainText('Deze oefening staat niet meer in de catalogus.');
 });
 
 async function toS2c(page: Page) {
@@ -367,26 +382,54 @@ async function toS3M(page: Page) {
   await expect(page.getByRole('alert')).toBeVisible();
 }
 
-test('contrast (axe-core) on S1–S4 in the light theme', async ({ page }) => {
-  const check = async (name: string) => {
-    const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-    expect(r.violations, name).toEqual([]);
-  };
-  await page.goto(appUrl());
-  await check('S2a');
-  await chooseAndPropose(page, 8);
-  await check('S3/S4 with W7');
-  await row(page, 'block2').getByRole('link', { name: 'Vervang' }).click();
-  await check('S3-T2');
-  await page.goto(appUrl() + '#/');
-  await check('S2b');
-  await page.goto(appUrl() + '#/instellingen');
-  await check('S1');
-  await toS2c(page);
-  await check('S2c');
-  await toS3M(page);
-  await check('S3-M');
-});
+for (const theme of ['light', 'dark'] as const) {
+  test(`contrast (axe-core) on S1–S4 and their dialogs in the ${theme} theme (B144)`, async ({ page }) => {
+    const check = async (name: string) => {
+      const r = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(r.violations, `${theme} ${name}`).toEqual([]);
+    };
+    const setTheme = async () =>
+      page.evaluate(
+        ({ p, t }) =>
+          localStorage.setItem(
+            `${p}:settings`,
+            JSON.stringify({
+              schemaVersion: 1,
+              room: { length: 34, width: 25 },
+              theme: t,
+              sound: true,
+              vibration: true,
+            }),
+          ),
+        { p: PREFIX, t: theme },
+      );
+    await page.goto(appUrl());
+    await setTheme();
+    await page.reload();
+    expect(await page.locator('.app').getAttribute('data-theme')).toBe(theme);
+    await check('S2a');
+    await chooseAndPropose(page, 8);
+    await check('S3/S4 with W7');
+    await page.getByRole('button', { name: 'Nieuw voorstel' }).click();
+    await check('dialog Nieuw voorstel');
+    await page.getByRole('button', { name: 'Nee, houd mijn training' }).click();
+    await row(page, 'block2').getByRole('link', { name: 'Vervang' }).click();
+    await page.locator('.cand-name').first().click();
+    await check('S3-T2 with details');
+    await page.goto(appUrl() + '#/');
+    await check('S2b');
+    await page.goto(appUrl() + '#/instellingen');
+    await check('S1');
+    await toS2c(page);
+    await check('S2c dialog');
+    await page.goto(appUrl('catalog-count-gap'));
+    await setTheme();
+    await page.reload();
+    await chooseAndPropose(page, 4);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await check('S3-M');
+  });
+}
 
 test('controls in S1–S4 are at least 44 x 44 px (B38)', async ({ page }) => {
   const tooSmall = () =>
@@ -412,7 +455,7 @@ test('"Kan de oefeningen niet laden" when the catalog does not load (B105); retr
   let block = true;
   await page.route(/\/assets\/catalog-[\w-]+\.js$/, (r) => (block ? r.abort() : r.continue()));
   await page.goto(appUrl());
-  await expect(page.getByRole('alert')).toContainText('⚠ Kan de oefeningen niet laden');
+  await expect(page.getByRole('alert')).toContainText('Kan de oefeningen niet laden');
   await expect(page.getByRole('alert')).toContainText('Controleer je internet en probeer het opnieuw.');
   await expect(page.getByRole('alert')).not.toContainText('staan nog op deze telefoon'); // nothing remembered
   block = false;
@@ -423,4 +466,119 @@ test('"Kan de oefeningen niet laden" when the catalog does not load (B105); retr
   await page.reload();
   await expect(page.getByRole('alert')).toContainText('Je instellingen en je training staan nog op deze telefoon.');
   await expectNoCspViolations(page);
+});
+
+test('AC-51, B139: the proposal has blocks 1–4, the match and the closing; no input for changeover or drink break', async ({
+  page,
+}) => {
+  await page.goto(appUrl());
+  await chooseAndPropose(page, 6);
+  const rows = page.locator('[data-segment]');
+  await expect(rows).toHaveCount(6);
+  expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-segment')))).toEqual([
+    'block1',
+    'block2',
+    'block3',
+    'block4',
+    'match',
+    'closing',
+  ]);
+  await expect(page.locator('.segments')).not.toContainText(/ombouw|drink/i);
+  await expect(row(page, 'closing')).toContainText('5:00');
+  await expect(page.locator('.tl div')).toHaveText(['B1', 'B2', 'B3', 'B4', 'Partij 15', 'A']);
+  await expect(page.locator('.total-row')).toContainText('60:00');
+});
+
+test('AC-53 (B143): a last training and a running training in the old format (9 segments) are discarded silently; settings and number for today stay', async ({
+  page,
+}) => {
+  const done = watchConsole(page);
+  await page.goto(appUrl());
+  await page.evaluate((p) => {
+    const seg = (s: number) => ({ durationSeconds: s });
+    const v1 = {
+      schemaVersion: 1,
+      childCount: 6,
+      createdAt: '2026-12-14 18:40',
+      segments: {
+        block1: { durationSeconds: 600, exerciseId: 'fx-alfa' },
+        changeover1: seg(120),
+        block2: { durationSeconds: 600, exerciseId: 'fx-echo' },
+        drinkBreak: seg(300),
+        changeover2: seg(120),
+        block3: { durationSeconds: 600, exerciseId: 'fx-charlie' },
+        changeover3: seg(120),
+        match: seg(900),
+        closing: seg(240),
+      },
+    };
+    localStorage.setItem(`${p}:lastTraining`, JSON.stringify(v1));
+    localStorage.setItem(
+      `${p}:active`,
+      JSON.stringify({
+        schemaVersion: 1,
+        snapshot: v1,
+        exercises: [],
+        countToday: 6,
+        currentIndex: 2,
+        segmentStartedAt: Date.now(),
+        pausedAt: null,
+        skipped: 0,
+      }),
+    );
+    localStorage.setItem(
+      `${p}:settings`,
+      JSON.stringify({
+        schemaVersion: 1,
+        room: { length: 30, width: 20 },
+        theme: 'dark',
+        sound: false,
+        vibration: true,
+      }),
+    );
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem(`${p}:countToday`, JSON.stringify({ schemaVersion: 1, count: 7, date: today }));
+  }, PREFIX);
+  await page.reload();
+  await expect(page).toHaveURL(/#\/$/); // no S12
+  await expect(page.getByText('Hoeveel kinderen zijn er?')).toBeVisible(); // S2a: no remembered training
+  await expect(page.getByText('Ruimte 20 x 30 m')).toBeVisible(); // settings stay
+  // AC-53: no message; theme, signal settings and the number for today unchanged
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(await page.locator('.app').getAttribute('data-theme')).toBe('dark');
+  const kept = await page.evaluate(
+    (p) => [localStorage.getItem(`${p}:settings`), localStorage.getItem(`${p}:countToday`)],
+    PREFIX,
+  );
+  expect(JSON.parse(kept[0]!)).toMatchObject({
+    theme: 'dark',
+    sound: false,
+    vibration: true,
+    room: { length: 30, width: 20 },
+  });
+  expect(JSON.parse(kept[1]!)).toMatchObject({ count: 7 });
+  expect(
+    await page.evaluate(
+      (p) => [localStorage.getItem(`${p}:lastTraining`), localStorage.getItem(`${p}:active`)],
+      PREFIX,
+    ),
+  ).toEqual([null, null]);
+  await chooseAndPropose(page, 6); // the app works on
+  await expect(page.locator('[data-segment]')).toHaveCount(6);
+  done();
+});
+
+test('B153 point 1 (ontwerp v5 S3-T1a): scroll hint while the end of the proposal is below; gone at the end', async ({
+  page,
+}) => {
+  await page.goto(appUrl());
+  await chooseAndPropose(page, 6);
+  const hint = page.getByTestId('scroll-hint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('verder: partij · afsluiting · totaal · nieuw voorstel');
+  await expect(hint).toHaveCSS('pointer-events', 'none'); // taps go through to the stepper below
+  await page.getByRole('button', { name: 'Nieuw voorstel' }).scrollIntoViewIfNeeded();
+  await expect(hint).toHaveCount(0);
 });

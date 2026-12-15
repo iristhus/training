@@ -8,6 +8,7 @@ import { matchSetup } from '../../core/check/check';
 import ChildCountPicker from '../components/ChildCountPicker.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import StorageNotice from '../components/StorageNotice.vue';
+import AppIcon from '../components/AppIcon.vue';
 import { app, catalog, exerciseById, firstTap, propose } from '../state';
 import { check, warnings } from '../../core/check/check';
 import { T } from '../texts.nl';
@@ -28,12 +29,17 @@ const today = computed(() => (last.value ? (app.pendingCount ?? last.value.child
 const warningList = computed(() =>
   last.value && today.value ? warnings(check(last.value, app.settings.room, today.value, catalog)) : [],
 );
+/** Ontwerp v5 S2b (K27): the four exercises and the match as a numbered list. */
 const summary = computed(() => {
   const t = last.value;
-  if (!t) return '';
-  const names = BLOCK_KEYS.map((k) => exerciseById(t.segments[k].exerciseId)?.name ?? T.notInCatalogName);
+  if (!t) return [];
+  const names = BLOCK_KEYS.map((k, i) => ({
+    nr: String(i + 1),
+    match: false,
+    name: exerciseById(t.segments[k].exerciseId)?.name ?? T.notInCatalogName,
+  }));
   const s = matchSetup(catalog.match, today.value ?? t.childCount);
-  return [...names, T.matchShort(s.teamA, s.teamB)].join(' · ');
+  return [...names, { nr: 'P', match: true, name: T.matchShort(s.teamA, s.teamB) }];
 });
 
 function pick(n: ChildCount) {
@@ -59,23 +65,32 @@ function make() {
   <div class="screen-frame">
     <header class="ph-head">
       <h1>{{ T.appTitle }}</h1>
-      <RouterLink class="btn icon-btn" to="/instellingen" :aria-label="T.settings">⚙</RouterLink>
+      <RouterLink class="ib" to="/instellingen" :aria-label="T.settings"><AppIcon name="gear" :size="26" /></RouterLink>
     </header>
     <main class="ph-body">
       <StorageNotice />
+      <!-- B134, B151: a training runs; in the Kalklijn warning style -->
       <div v-if="run.active" class="warn running-line" role="status" data-testid="running-line">
-        <p class="warn-title-s">{{ T.runningLine }}</p>
-        <button type="button" class="btn prim full" @click="continueRunning">{{ T.toTimer }}</button>
+        <p class="warn-title-s"><AppIcon name="warn" :size="18" /> {{ T.runningLine }}</p>
+        <button type="button" class="btn prim big" @click="continueRunning">
+          <AppIcon name="play" :size="20" />{{ T.toTimer }}
+        </button>
       </div>
 
       <section v-if="last" class="card card-last" aria-labelledby="last-title">
-        <p id="last-title" class="muted small">{{ T.lastTraining }}</p>
-        <p class="last-made">{{ T.madeOn(last.createdAt, last.childCount, app.pendingCount) }}</p>
-        <p class="small">{{ summary }}</p>
-        <div v-if="warningList.length === 0" class="ok">{{ T.okAll }}</div>
-        <div v-else class="warn">{{ T.deviations(warningList.length) }}</div>
-        <button type="button" class="btn prim big full" data-testid="start" @click="startTraining">
-          {{ T.start }}
+        <p id="last-title" class="eyebrow">{{ T.lastTraining }}</p>
+        <p class="ttl last-made">{{ T.madeOn(last.createdAt, last.childCount, app.pendingCount) }}</p>
+        <ol class="ex" data-testid="last-list">
+          <li v-for="item in summary" :key="item.nr">
+            <i class="nr" :class="{ km: item.match }" aria-hidden="true">{{ item.nr }}</i><span>{{ item.name }}</span>
+          </li>
+        </ol>
+        <!-- W-03 (B145, B146): no "voldoet" line; only deviations are shown, in the S4 style. -->
+        <div v-if="warningList.length > 0" class="warn warn-m">
+          <AppIcon name="warn" :size="18" /><span>{{ T.deviations(warningList.length) }}</span>
+        </div>
+        <button type="button" class="btn prim big" data-testid="start" @click="startTraining">
+          <AppIcon name="play" :size="22" />{{ T.start }}
         </button>
         <div class="row-2">
           <RouterLink class="btn" to="/voorstel">{{ T.adjust }}</RouterLink>
@@ -83,19 +98,19 @@ function make() {
         </div>
       </section>
 
-      <p class="h-question" :class="{ 'h-new': last }">{{ last ? T.orMakeNew : T.howMany }}</p>
+      <h2 class="h2">{{ last ? T.orMakeNew : T.howMany }}</h2>
       <ChildCountPicker :model-value="chosen" @update:model-value="pick" />
-      <p v-if="!last" class="muted small">{{ T.onlyFourToEight }}</p>
-      <button type="button" class="btn prim big full make" :disabled="chosen === null" @click="onMake">
+      <p v-if="!last" class="hint">{{ T.onlyFourToEight }}</p>
+      <button type="button" class="btn prim big" :disabled="chosen === null" @click="onMake">
         {{ T.makeProposal }}
       </button>
-      <p v-if="last" class="muted small">{{ T.chooseCountFirst }}</p>
+      <p v-if="last" class="hint">{{ T.chooseCountFirst }}</p>
       <template v-else>
-        <p class="muted room-line">
+        <p class="hint room-line">
           {{ T.roomLine(app.settings.room) }} ·
-          <RouterLink class="src inline-target" to="/instellingen">{{ T.change }}</RouterLink>
+          <RouterLink class="inline-target" to="/instellingen">{{ T.change }}</RouterLink>
         </p>
-        <p class="muted">{{ T.lastWillAppear }}</p>
+        <p class="hint">{{ T.lastWillAppear }}</p>
       </template>
     </main>
 

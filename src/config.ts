@@ -10,8 +10,7 @@ export const BASE_PATH = '/training/';
 export const STORAGE_PREFIX = `o7:${BASE_PATH}`;
 
 /**
- * Where the dark theme applies (B86): only in execution mode (S6–S12). Preparation (S1–S4) is
- * always light. Changing this to 'app' is the single switch for "dark everywhere", plus dark
- * colours for S1–S4, which do not exist yet.
+ * Where the dark theme applies. B86 said only execution mode; B144 changed it to the whole app.
+ * 'execution' would bring back the B86 behaviour.
  */
-export const THEME_SCOPE: 'execution' | 'app' = 'execution';
+export const THEME_SCOPE: 'execution' | 'app' = 'app';

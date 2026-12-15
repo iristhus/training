@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { totalSeconds } from '../../core/model/rules';
 import { run, undoLast } from '../run';
 import { mmss, T, X } from '../texts.nl';
+import AppIcon from '../components/AppIcon.vue';
 
 const router = useRouter();
 onMounted(() => {
@@ -20,8 +21,8 @@ function toStart() {
 <template>
   <div v-if="run.done" class="ux-screen done">
     <main class="done-body">
-      <p class="done-check" aria-hidden="true">✓</p>
-      <h1 class="done-title">{{ T.doneTitle }}</h1>
+      <span class="done-check"><AppIcon name="check" :size="56" /></span>
+      <h1 class="big2 done-title">{{ T.doneTitle }}</h1>
       <p class="done-line">
         {{ X.doneOf(run.done.snapshot.createdAt, run.done.snapshot.childCount, run.done.countToday) }}
       </p>

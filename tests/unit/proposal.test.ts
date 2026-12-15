@@ -38,7 +38,7 @@ function catalogOfN(n: number): Exercise[] {
   }));
 }
 
-describe(`property test, base seed ${SEED} (AC-01–04, 09, 11, 25, 27, 44, 46; P09)`, () => {
+describe(`property test, base seed ${SEED} (AC-01, 03, 04, 09, 11, 25, 27, 44, 46; P09; B139)`, () => {
   console.info(`property test base seed: ${SEED} (override with PROPERTY_SEED)`);
   for (const count of CHILD_COUNTS) {
     for (const room of ROOMS) {
@@ -50,11 +50,17 @@ describe(`property test, base seed ${SEED} (AC-01–04, 09, 11, 25, 27, 44, 46; 
           const s = t.segments;
           const ctx = `seed ${seed}`;
           expect(totalSeconds(s), `AC-01 ${ctx}`).toBe(3600);
-          expect(s.drinkBreak.durationSeconds, `AC-02 ${ctx}`).toBe(300);
           expect(Object.keys(s), `AC-11 ${ctx}`).toEqual([...SEGMENT_ORDER]);
-          expect(SEGMENT_ORDER.indexOf('drinkBreak'), `AC-02 ${ctx}`).toBe(SEGMENT_ORDER.indexOf('block2') + 1);
+          expect(SEGMENT_ORDER, `AC-11/AC-51 ${ctx}`).toEqual([
+            'block1',
+            'block2',
+            'block3',
+            'block4',
+            'match',
+            'closing',
+          ]);
           expect(SEGMENT_ORDER.slice(-2), `AC-03 ${ctx}`).toEqual(['match', 'closing']);
-          expect(s.closing.durationSeconds, `AC-03 ${ctx}`).toBe(240);
+          expect(s.closing.durationSeconds, `AC-03 ${ctx}`).toBe(300);
           expect(s.match.durationSeconds, `AC-04/AC-44 ${ctx}`).toBe(900);
           for (const k of BLOCK_KEYS) {
             expect(s[k].durationSeconds, `AC-09 ${ctx}`).toBe(600);
@@ -62,7 +68,8 @@ describe(`property test, base seed ${SEED} (AC-01–04, 09, 11, 25, 27, 44, 46; 
             expect(fitsCount(e, count), `AC-25 ${ctx} ${e.id}`).toBe(true);
             expect(fitsRoom(e, room), `AC-27 ${ctx} ${e.id}`).toBe(true);
           }
-          if (r.kind === 'proposal' && r.fitting >= 3) expect(new Set(blockIds(t)).size, `AC-46 ${ctx}`).toBe(3);
+          expect(BLOCK_KEYS, `AC-09 ${ctx}`).toHaveLength(4);
+          if (r.kind === 'proposal' && r.fitting >= 4) expect(new Set(blockIds(t)).size, `AC-46 ${ctx}`).toBe(4);
           const w = warnings(check(t, room, count, cat));
           expect(
             w.every((f) => f.code === 'W7' && f.segment === 'match'),
@@ -94,31 +101,32 @@ describe('FR-23 rule 1: no proposal, but a message', () => {
   });
 });
 
-describe('FR-23 rule 2: no exercise twice when N >= 3; repetition with a reason when N < 3 (K31)', () => {
-  it('N = 1: all three blocks the same exercise, two repeats with reason', () => {
+describe('FR-23 rule 2: no exercise twice when N >= 4; repetition with a reason when N < 4 (K31, B139)', () => {
+  it('N = 1: all four blocks the same exercise, three repeats with reason', () => {
     const r = propose(6, DEFAULT_ROOM, 3, catalogOfN(1));
     expect(r.kind === 'proposal' && r.repeats).toEqual([
       { block: 'block2', sameAs: 'block1', fitting: 1 },
       { block: 'block3', sameAs: 'block1', fitting: 1 },
+      { block: 'block4', sameAs: 'block1', fitting: 1 },
     ]);
   });
-  it('N = 2: both exercises used, exactly one repeat with reason', () => {
+  it.each([2, 3])('N = %i: every exercise used, the fewest repeats, each with a reason', (n) => {
     for (let seed = 0; seed < 50; seed++) {
-      const r = propose(6, DEFAULT_ROOM, seed, catalogOfN(2));
+      const r = propose(6, DEFAULT_ROOM, seed, catalogOfN(n));
       if (r.kind !== 'proposal') throw new Error();
-      expect(new Set(blockIds(r.training)).size).toBe(2);
-      expect(r.repeats).toHaveLength(1);
-      expect(r.repeats[0].fitting).toBe(2);
+      expect(new Set(blockIds(r.training)).size).toBe(n);
+      expect(r.repeats).toHaveLength(4 - n);
+      expect(r.repeats.every((x) => x.fitting === n)).toBe(true);
     }
   });
-  it('N >= 3: no repeats', () => {
-    const r = propose(6, DEFAULT_ROOM, 3, catalogOfN(3));
+  it('N >= 4: no repeats', () => {
+    const r = propose(6, DEFAULT_ROOM, 3, catalogOfN(4));
     expect(r.kind === 'proposal' && r.repeats).toEqual([]);
   });
 });
 
-describe('FR-23 rule 3 (AC-47): "Nieuw voorstel", 5 times in a row, overlap <= max(0, 6 − N)', () => {
-  for (const n of [3, 4, 5, 6, 8]) {
+describe('FR-23 rule 3 (AC-47, B139): "Nieuw voorstel", 5 times in a row, overlap <= max(0, 8 − N)', () => {
+  for (const n of [4, 5, 6, 7, 8, 10]) {
     it(`N = ${n}`, () => {
       const exercises = catalogOfN(n);
       for (let start = 0; start < 20; start++) {
@@ -128,9 +136,10 @@ describe('FR-23 rule 3 (AC-47): "Nieuw voorstel", 5 times in a row, overlap <= m
           const next = trainingOf(
             makeProposal({ count: 6, room: DEFAULT_ROOM, exercises, rng, previous: current, createdAt: CREATED }),
           );
-          const overlap = blockIds(next).filter((id) => blockIds(current).includes(id)).length;
-          expect(overlap, `seed ${SEED + start} round ${round}`).toBeLessThanOrEqual(Math.max(0, 6 - n));
-          expect(new Set(blockIds(next)).size).toBe(3);
+          const overlap = new Set(blockIds(next).filter((id) => blockIds(current).includes(id))).size;
+          expect(overlap, `seed ${SEED + start} round ${round}`).toBeLessThanOrEqual(Math.max(0, 8 - n));
+          if (n >= 8) expect(overlap).toBe(0);
+          expect(new Set(blockIds(next)).size).toBe(4);
           current = next;
         }
       }
@@ -145,7 +154,7 @@ describe('FR-23 rule 3 (AC-47): "Nieuw voorstel", 5 times in a row, overlap <= m
     // at 5 children fx-delta (6–8) no longer fits
     const next = trainingOf(propose(5, DEFAULT_ROOM, 2, cat.exercises, withDelta));
     expect(blockIds(next)).not.toContain('fx-delta');
-    expect(new Set(blockIds(next)).size).toBe(3);
+    expect(new Set(blockIds(next)).size).toBe(4);
   });
 });
 

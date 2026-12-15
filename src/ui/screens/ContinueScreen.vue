@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { continueRunning, run, stopTraining } from '../run';
 import { nameOf, timer } from '../runView';
 import { SEGMENT_LABEL, timerText, X } from '../texts.nl';
+import AppIcon from '../components/AppIcon.vue';
 
 const router = useRouter();
 onMounted(() => {
@@ -17,7 +18,7 @@ const isBlockOrMatch = computed(() => key.value !== null && (key.value.startsWit
 <template>
   <div v-if="run.active && timer && key" class="ux-screen">
     <main class="continue-body">
-      <h1 class="continue-title">{{ X.continueTitle }}</h1>
+      <h1 class="big2 continue-title">{{ X.continueTitle }}</h1>
       <div class="kader">
         <p class="continue-line">
           <b>{{
@@ -32,8 +33,12 @@ const isBlockOrMatch = computed(() => key.value !== null && (key.value.startsWit
       </div>
     </main>
     <div class="ux-bottom ux-stack">
-      <button type="button" class="ubtn main go" @click="continueRunning">{{ X.continue }}</button>
-      <button type="button" class="ubtn" @click="stopTraining">{{ X.stopToStart }}</button>
+      <button type="button" class="ubtn main go" @click="continueRunning">
+        <AppIcon name="play" />{{ X.continue }}
+      </button>
+      <button type="button" class="ubtn" @click="stopTraining">
+        <AppIcon name="stop" :size="20" />{{ X.stopToStart }}
+      </button>
     </div>
   </div>
 </template>

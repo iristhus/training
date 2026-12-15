@@ -3,7 +3,7 @@
 // thrown away; a failed write keeps the app working in memory and is reported once.
 import { STORAGE_PREFIX } from '../config';
 import type { ActiveSession, ChildCount, LastTraining, Settings, Training } from '../core/model/types';
-import { SEGMENT_ORDER } from '../core/model/types';
+import { BLOCK_KEYS, SEGMENT_ORDER, TRAINING_SCHEMA } from '../core/model/types';
 import { DEFAULT_ROOM, isChildCount } from '../core/model/rules';
 
 export interface KeyValue {
@@ -30,7 +30,7 @@ export const KEYS = {
   settings: `${STORAGE_PREFIX}:settings`,
   lastTraining: `${STORAGE_PREFIX}:lastTraining`,
   active: `${STORAGE_PREFIX}:active`,
-  /** B120: number for today chosen before "▶ Start" (S6 via S2b); only valid on the same local date. */
+  /** B120: number for today chosen before "Start" (S6 via S2b); only valid on the same local date. */
   countToday: `${STORAGE_PREFIX}:countToday`,
 } as const;
 
@@ -171,21 +171,29 @@ export function isSettings(x: unknown): x is Settings {
   );
 }
 
+/**
+ * Training of schemaVersion 2 (W-02, B139: blocks 1–4, match, closing). An older version is
+ * "unknown" and is thrown away by read() (architectuur §2.2).
+ */
 export function isTraining(x: unknown): x is Training {
-  if (!isObj(x) || x.schemaVersion !== 1 || !isChildCount(x.childCount) || typeof x.createdAt !== 'string')
+  if (
+    !isObj(x) ||
+    x.schemaVersion !== TRAINING_SCHEMA ||
+    !isChildCount(x.childCount) ||
+    typeof x.createdAt !== 'string'
+  )
     return false;
   const s = x.segments;
   if (!isObj(s)) return false;
   if (!SEGMENT_ORDER.every((k) => isDur(s[k]))) return false;
-  if (!['block1', 'block2', 'block3'].every((k) => typeof (s[k] as Record<string, unknown>).exerciseId === 'string'))
-    return false;
+  if (!BLOCK_KEYS.every((k) => typeof (s[k] as Record<string, unknown>).exerciseId === 'string')) return false;
   return (s.match as Record<string, unknown>).durationSeconds === 900;
 }
 
 export function isActiveSession(x: unknown): x is ActiveSession {
   return (
     isObj(x) &&
-    x.schemaVersion === 1 &&
+    x.schemaVersion === TRAINING_SCHEMA &&
     isTraining(x.snapshot) &&
     Array.isArray(x.exercises) &&
     isChildCount(x.countToday) &&

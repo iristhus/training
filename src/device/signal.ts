@@ -13,7 +13,7 @@ export const signalState = reactive({
 
 let ctx: AudioContext | null = null;
 
-/** In a tap ("▶ Start", "▶ Doorgaan", or the blocked-sound line): create or resume the AudioContext. */
+/** In a tap ("Start", "Doorgaan", or the blocked-sound line): create or resume the AudioContext. */
 export function unlockSound(): void {
   const Ctx = window.AudioContext;
   if (!Ctx) {

@@ -19,14 +19,13 @@ test('the real catalog: version in S1, a proposal for every number 4–8, cheat 
       await page.getByRole('button', { name: 'Ja, maak nieuw voorstel' }).click();
     await expect(page).toHaveURL(/#\/voorstel$/); // never S3-M with the real catalog (AC-50)
     // FR-14: only W7 at the match may appear in a proposal (8 children)
-    const status = await page.locator('.status-line').innerText();
-    if (n === 8) expect(status).toContain('Partijveld 40 x 20 m');
-    else expect(status).toContain('voldoet aan alle eisen');
+    if (n === 8) await expect(page.locator('.status-line')).toContainText('Partijveld 40 x 20 m');
+    else await expect(page.locator('.status-line')).toHaveCount(0); // no deviations (W-03: nothing shown)
   }
   await page.getByTestId('start').click();
   await page.getByRole('link', { name: /^Spiekbrief/ }).click();
   await expect(page.locator('.sheet-body .sketch svg')).toBeVisible();
-  await expect(page.locator('.sheet-body').getByRole('link', { name: 'Bron: KNVB Rinus ↗' })).toHaveAttribute(
+  await expect(page.locator('.sheet-body').getByRole('link', { name: 'Bron: KNVB Rinus' })).toHaveAttribute(
     'href',
     /^https:\/\/(rinus\.knvb\.nl|www\.knvb\.nl|knvb\.nl)\//,
   );

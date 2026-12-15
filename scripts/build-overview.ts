@@ -104,9 +104,17 @@ a { color: #0a4ba8; word-break: break-all; }
 .tag { font-size: 12px; background: #fbe3c8; border-radius: 4px; padding: 2px 6px; vertical-align: middle; }
 .tag.off { background: #ececec; }
 ${css}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sketch { max-width: 340px; }
 </style>
 </head>
 <body>
+<!-- the shared sketch patterns of the app (index.html, stijl-kalklijn.md §5.3), so the overview shows the
+     sketches as in the app: grass with mow stripes, goals with a net -->
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+<pattern id="sk-mow" width="40" height="40" patternUnits="userSpaceOnUse"><rect class="sk-mow-a" width="40" height="40"/><rect class="sk-mow-b" x="20" width="20" height="40"/></pattern>
+<pattern id="sk-net" width="4" height="4" patternUnits="userSpaceOnUse"><path class="sk-net" d="M0 0H4M0 0V4"/></pattern>
+</defs></svg>
 <main>
 <h1>Catalogus-overzicht voor goedkeuring (C6)</h1>
 <p class="meta">Catalogus ${esc(catalog.version)} · ${active.length} actieve oefeningen + de partij${inactive.length ? ` · ${inactive.length} inactief` : ''} · gemaakt ${new Date().toISOString().slice(0, 10)} · alleen lokaal, niet gepubliceerd.</p>

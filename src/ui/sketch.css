@@ -1,87 +1,171 @@
-/* Classes for catalog sketches (scripts/lib/sketch-classes.ts). Colours from the sketch table in
-   schermontwerpen.html; the sketch sits on its own light card in both themes (NFR-07). */
+/* Catalog sketches in style A "Kalklijn" (B146, B148, stijl-kalklijn.md §5). Only via style: the 18 catalog
+   SVG files stay unchanged (B122, B136). Both themes are a grass field; dark is a little deeper and the
+   white a little softer. The patterns #sk-mow and #sk-net are in index.html (§5.3) and take these tokens
+   from their own ancestors (the theme class on <html>). Also used as is by scripts/build-overview.ts. */
+:root,
+.theme-light {
+  --sk-paper: #143f24;
+  --sk-mow-1: #1f5a34;
+  --sk-mow-2: #1a4d2c;
+  --sk-line: #ffffff;
+  --sk-cone: #ffc14d;
+  --sk-ball: #ffffff;
+  --sk-ball-ink: #0f2417;
+  --sk-net: #ffffff;
+  --sk-a: #1d4ed8;
+  --sk-b: #b91c1c;
+  --sk-trainer: #0f2417;
+  --sk-ring: #ffffff;
+  --sk-move: #ffe066;
+  --sk-label: #ffffff;
+  --sk-inv: #ffffff;
+  --sk-frame: #ffffff;
+}
+.theme-dark {
+  --sk-paper: #0b2615;
+  --sk-mow-1: #164426;
+  --sk-mow-2: #123d22;
+  --sk-line: #e6efe4;
+  --sk-cone: #f5a623;
+  --sk-ball: #e6efe4;
+  --sk-ball-ink: #08160d;
+  --sk-net: #e6efe4;
+  --sk-a: #1d4ed8;
+  --sk-b: #b91c1c;
+  --sk-trainer: #08160d;
+  --sk-ring: #e6efe4;
+  --sk-move: #f2d65c;
+  --sk-label: #e6efe4;
+  --sk-inv: #ffffff;
+  --sk-frame: #f1f7f0;
+}
+
+/* shared patterns (index.html) */
+.sk-mow-a {
+  fill: var(--sk-mow-1);
+}
+.sk-mow-b {
+  fill: var(--sk-mow-2);
+}
+.sk-net {
+  stroke: var(--sk-net);
+  stroke-width: 1;
+}
+
+.sketch {
+  border: 2px solid var(--sk-frame);
+  border-radius: 6px 6px 0 0;
+  background: var(--sk-paper);
+  overflow: hidden;
+  line-height: 0;
+}
 .sketch svg {
   width: 100%;
   height: auto;
   display: block;
 }
-.sketch .paper,
-.sketch-icon .paper {
-  fill: #ffffff;
+/* without a legend under it (replace panel) the frame is closed all round */
+.sketch.alone {
+  border-radius: 6px;
 }
-.sketch .field,
-.sketch-icon .field {
-  fill: #eaf4ea;
+
+:is(.sketch, .sketch-icon) .paper {
+  fill: var(--sk-paper);
 }
-.sketch .field-line,
-.sketch-icon .field-line {
-  stroke: #1f5130;
+:is(.sketch, .sketch-icon) .field {
+  fill: url(#sk-mow) var(--sk-mow-1);
+}
+:is(.sketch, .sketch-icon) .field-line {
+  stroke: var(--sk-line);
   stroke-width: 3;
 }
-.sketch .zone-line,
-.sketch-icon .zone-line {
-  stroke: #1f5130;
+:is(.sketch, .sketch-icon) .zone-line {
+  stroke: var(--sk-line);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
   fill: none;
 }
-.sketch .cone,
-.sketch-icon .cone {
-  fill: #a33e00;
+/* flat disc: the same triangle, squeezed to 42 % around its centre, with round corners (§5.2) */
+:is(.sketch, .sketch-icon) .cone {
+  fill: var(--sk-cone);
+  stroke: var(--sk-cone);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scaleY(0.42);
 }
-.sketch .ball,
-.sketch-icon .ball {
-  fill: #ffffff;
-  stroke: #111111;
-  stroke-width: 2;
+:is(.sketch, .sketch-icon) .ball {
+  fill: var(--sk-ball);
+  stroke: var(--sk-ball-ink);
+  stroke-width: 1.5;
 }
-.sketch .goal,
-.sketch-icon .goal {
-  fill: #ffffff;
-  stroke: #111111;
+:is(.sketch, .sketch-icon) .goal {
+  fill: url(#sk-net) transparent;
+  stroke: var(--sk-line);
   stroke-width: 3;
 }
-.sketch .team-a,
-.sketch .tagger,
-.sketch-icon .tagger {
-  fill: #123a8c;
-}
-.sketch .team-b,
-.sketch .child,
-.sketch-icon .child {
-  fill: #9e1b1b;
-}
-.sketch .trainer,
-.sketch-icon .trainer {
-  fill: #4a4a4a;
-}
-.sketch .run,
-.sketch .dribble,
-.sketch-icon .dribble {
-  stroke: #111111;
+:is(.sketch, .sketch-icon) :is(.team-a, .tagger) {
+  fill: var(--sk-a);
+  stroke: var(--sk-ring);
   stroke-width: 2;
+}
+:is(.sketch, .sketch-icon) :is(.team-b, .child) {
+  fill: var(--sk-b);
+  stroke: var(--sk-ring);
+  stroke-width: 2;
+}
+:is(.sketch, .sketch-icon) .trainer {
+  fill: var(--sk-trainer);
+  stroke: var(--sk-ring);
+  stroke-width: 2;
+}
+:is(.sketch, .sketch-icon) :is(.run, .dribble) {
+  stroke: var(--sk-move);
+  stroke-width: 2.5;
   fill: none;
   stroke-dasharray: 2 3;
 }
-.sketch .pass,
-.sketch-icon .pass {
-  stroke: #111111;
-  stroke-width: 2;
+:is(.sketch, .sketch-icon) .pass {
+  stroke: var(--sk-move);
+  stroke-width: 2.5;
   fill: none;
   stroke-dasharray: 7 4;
 }
-.sketch .arrow-head,
-.sketch-icon .arrow-head {
-  fill: #111111;
+:is(.sketch, .sketch-icon) .arrow-head {
+  fill: var(--sk-move);
 }
-.sketch .label,
-.sketch-icon .label {
-  fill: #111111;
+:is(.sketch, .sketch-icon) .label {
+  fill: var(--sk-label);
   font-size: 12px;
+  font-weight: 700;
 }
-.sketch .label-inverse,
-.sketch-icon .label-inverse {
-  fill: #ffffff;
+:is(.sketch, .sketch-icon) .label-inverse {
+  fill: var(--sk-inv);
   font-size: 11px;
   font-weight: 700;
+}
+
+/* legend: a strip on the same grass directly under the sketch */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 13px;
+  background: var(--sk-paper);
+  color: var(--sk-label);
+  padding: 4px 8px;
+  border: 2px solid var(--sk-frame);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  margin: 0 0 4px;
+  line-height: 1.4;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sketch-icon {
+  overflow: visible;
 }

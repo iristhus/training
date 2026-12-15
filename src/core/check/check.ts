@@ -1,6 +1,6 @@
 // Check of a training (FR-13, FR-14; architectuur §3.4). Pure: recomputed after every change.
-// Two levels (R04): 'warning' (W1, W2, W4, W5, W7; counts for AC-19) and 'info'.
-// Fell away: W3 (B75), W6 and all equipment rules (B77, B81).
+// Two levels (R04): 'warning' (W1, W4, W5, W7; counts for AC-19) and 'info'.
+// Fell away: W3 (B75), W6 and all equipment rules (B77, B81), W2 with the drink break (B139).
 import type {
   BlockKey,
   ChildCount,
@@ -22,13 +22,11 @@ export interface CheckCatalog {
 export type Finding =
   // ---- warnings (FR-13)
   | { level: 'warning'; code: 'W1'; segment: null; totalSeconds: number } // H1, B08
-  | { level: 'warning'; code: 'W2'; segment: 'drinkBreak' } // B08
   | { level: 'warning'; code: 'W4'; segment: BlockKey; durationSeconds: number } // B15-1
   | { level: 'warning'; code: 'W5'; segment: BlockKey | 'match'; min: number; max: number; count: number } // FR-07a
   | { level: 'warning'; code: 'W7'; segment: BlockKey | 'match'; fields: FieldSize[]; room: FieldSize } // FR-07c, B36, FR-14
   // ---- info
   | { level: 'info'; code: 'shortGames'; segment: 'match' } // FR-08, B28, AC-23
-  | { level: 'info'; code: 'sourceDuration'; segment: BlockKey; sourceSeconds: number; plannedSeconds: number } // FR-11, B17
   | { level: 'info'; code: 'noFieldSize'; segment: BlockKey } // B52, B59
   | { level: 'info'; code: 'swapTip'; segment: 'match' } // B75: tip at 5 and 7 children
   | { level: 'info'; code: 'notInCatalog'; segment: BlockKey; exerciseId: string }; // architectuur §3.5
@@ -71,9 +69,7 @@ export function check(training: Training, room: FieldSize, count: ChildCount, ca
   const total = totalSeconds(s);
   if (total !== TOTAL_SECONDS) findings.push({ level: 'warning', code: 'W1', segment: null, totalSeconds: total });
 
-  // W2 (B08): no drink break. Order as in S4: total, drink break, then the blocks.
-  if (s.drinkBreak.durationSeconds === 0) findings.push({ level: 'warning', code: 'W2', segment: 'drinkBreak' });
-
+  // Order as in S4: the total, then the blocks, then the match.
   for (const key of BLOCK_KEYS) {
     const block = s[key];
     // W4 (B15-1): a block longer than 10:00.
@@ -87,16 +83,7 @@ export function check(training: Training, room: FieldSize, count: ChildCount, ca
     }
     findings.push(...exerciseWarnings(exercise, key, count, room));
     if (exercise.fieldSizes === null) findings.push({ level: 'info', code: 'noFieldSize', segment: key });
-    // FR-11: the source names a longer duration than the planned block.
-    if (exercise.sourceDurationSeconds !== null && exercise.sourceDurationSeconds > block.durationSeconds) {
-      findings.push({
-        level: 'info',
-        code: 'sourceDuration',
-        segment: key,
-        sourceSeconds: exercise.sourceDurationSeconds,
-        plannedSeconds: block.durationSeconds,
-      });
-    }
+    // FR-11 (source duration) fell away with W-03 (B145): the app no longer shows it.
   }
 
   // Match (FR-08): W5 on the source range, W7 on the field of the setup (FR-14, B36, B39).

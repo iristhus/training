@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { BASE_PATH } from './src/config.ts';
@@ -58,9 +59,24 @@ function catalogModule(): Plugin {
   };
 }
 
+/** B153 point 6: the font licence (SIL OFL 1.1) is published next to the bundled font file. */
+function fontLicence(): Plugin {
+  return {
+    name: 'o7-font-licence',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'assets/OFL.txt',
+        source: readFileSync(new URL('./src/ui/fonts/OFL.txt', import.meta.url), 'utf8'),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE_PATH,
-  plugins: [vue(), catalogModule(), cspMeta()],
+  plugins: [vue(), catalogModule(), cspMeta(), fontLicence()],
   build: {
     outDir: process.env.OUT_DIR ?? 'dist',
     emptyOutDir: true,

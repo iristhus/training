@@ -20,7 +20,7 @@ import { training, withDuration } from './helpers';
 const T0 = Date.UTC(2026, 11, 15, 17, 0, 0); // a fixed moment; the core itself never reads the clock
 const s = (sec: number) => sec * 1000;
 const min = (m: number) => s(m * 60);
-const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel'], 6);
+const base = training(['fx-alfa', 'fx-charlie', 'fx-hotel', 'fx-india'], 6);
 const begin = (t = base) => start(t, [], 6, T0);
 
 describe('counting down', () => {
@@ -28,7 +28,7 @@ describe('counting down', () => {
     expect(state(begin(), T0)).toMatchObject({
       index: 0,
       key: 'block1',
-      nextKey: 'changeover1',
+      nextKey: 'block2',
       remainingMs: min(10),
       paused: false,
       finished: false,
@@ -44,16 +44,26 @@ describe('counting down', () => {
 });
 
 describe('automatically on (B47), also over several segments at once', () => {
-  it('at 10:00 to the changeover, with the ended segment', () => {
+  it('at 10:00 directly to block 2 (no changeover, B139), with the ended segment', () => {
     const a = advance(begin(), T0 + min(10));
     expect(a.ended).toEqual(['block1']);
-    expect(state(a.active, T0 + min(10))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+    expect(state(a.active, T0 + min(10))).toMatchObject({ key: 'block2', remainingMs: min(10), nextKey: 'block3' });
   });
   it('catch up after being away: 3 segments passed, correct stand', () => {
-    const now = T0 + min(10) + min(2) + min(10) + s(30); // into the drink break
+    const now = T0 + min(30) + s(30); // into block 4
     const a = advance(begin(), now);
-    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
-    expect(state(begin(), now)).toMatchObject({ key: 'drinkBreak', remainingMs: min(5) - s(30) });
+    expect(a.ended).toEqual(['block1', 'block2', 'block3']);
+    expect(state(begin(), now)).toMatchObject({ key: 'block4', remainingMs: min(10) - s(30), nextKey: 'match' });
+  });
+  it('AC-51: the order is block 1–4, match, closing; nothing else', () => {
+    const keys: string[] = [];
+    let a: ActiveSession = begin();
+    for (let i = 0; i < 6; i++) {
+      keys.push(state(a, T0).key!);
+      a = next(a, T0).active;
+    }
+    expect(keys).toEqual(['block1', 'block2', 'block3', 'block4', 'match', 'closing']);
+    expect(state(a, T0).finished).toBe(true);
   });
   it('advance without a change returns the same object', () => {
     const a = begin();
@@ -67,7 +77,7 @@ describe('pause over a boundary', () => {
     expect(state(p, T0 + min(30))).toMatchObject({ key: 'block1', remainingMs: s(10), paused: true });
     const r = resume(p, T0 + min(30));
     expect(state(r, T0 + min(30) + s(9))).toMatchObject({ key: 'block1', remainingMs: s(1) });
-    expect(state(r, T0 + min(30) + s(10))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+    expect(state(r, T0 + min(30) + s(10))).toMatchObject({ key: 'block2', remainingMs: min(10) });
   });
   it('pausing twice or resuming while running changes nothing', () => {
     const p = pause(begin(), T0 + s(5));
@@ -85,7 +95,7 @@ describe('pause over a boundary', () => {
 describe('"Volgende" and undo within 5 s (K10, K13)', () => {
   it('skips the rest, counts a skipped segment', () => {
     const { active } = next(begin(), T0 + min(3));
-    expect(state(active, T0 + min(3))).toMatchObject({ key: 'changeover1', remainingMs: min(2) });
+    expect(state(active, T0 + min(3))).toMatchObject({ key: 'block2', remainingMs: min(10) });
     expect(active.skipped).toBe(1);
   });
   it('undo within 5 s restores the previous stand, as if not pressed', () => {
@@ -100,19 +110,19 @@ describe('"Volgende" and undo within 5 s (K10, K13)', () => {
   });
   it('a paused timer stays paused in the next segment', () => {
     const { active } = next(pause(begin(), T0 + min(1)), T0 + min(2));
-    expect(state(active, T0 + min(9))).toMatchObject({ key: 'changeover1', remainingMs: min(2), paused: true });
+    expect(state(active, T0 + min(9))).toMatchObject({ key: 'block2', remainingMs: min(10), paused: true });
   });
   it('"Volgende" on the closing ends the training; again does nothing', () => {
     let a: ActiveSession = begin();
-    for (let i = 0; i < 9; i++) a = next(a, T0 + s(i)).active;
-    expect(state(a, T0 + s(9)).finished).toBe(true);
-    expect(a.skipped).toBe(9);
-    expect(next(a, T0 + s(10)).active.skipped).toBe(9);
+    for (let i = 0; i < 6; i++) a = next(a, T0 + s(i)).active;
+    expect(state(a, T0 + s(6)).finished).toBe(true);
+    expect(a.skipped).toBe(6);
+    expect(next(a, T0 + s(10)).active.skipped).toBe(6);
   });
 });
 
 describe('the match: one block of 15:00, no event after 7:30 (B75, AC-04, AC-33)', () => {
-  const matchStart = T0 + min(10 + 2 + 10 + 5 + 2 + 10 + 2);
+  const matchStart = T0 + min(40); // after 4 blocks of 10 min (B139)
   it('15:00 at the start of the match', () => {
     expect(state(begin(), matchStart)).toMatchObject({
       key: 'match',
@@ -131,24 +141,30 @@ describe('the match: one block of 15:00, no event after 7:30 (B75, AC-04, AC-33)
 });
 
 describe('a segment of 0 min (B100 case 6): skipped silently', () => {
-  it('a drink break of 0 is skipped, without being reported as ended', () => {
-    const t = withDuration(base, 'drinkBreak', 0);
-    const a = advance(start(t, [], 6, T0), T0 + min(22));
-    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
-    expect(state(a.active, T0 + min(22))).toMatchObject({ key: 'changeover2', remainingMs: min(2) });
+  it('a block of 0 is skipped, without being reported as ended', () => {
+    const t = withDuration(base, 'block2', 0);
+    const a = advance(start(t, [], 6, T0), T0 + min(10) + 500);
+    expect(a.ended).toEqual(['block1']);
+    expect(state(a.active, T0 + min(10) + 500)).toMatchObject({ key: 'block3' });
   });
   it('"daarna" skips a segment of 0 min', () => {
-    const t = withDuration(base, 'drinkBreak', 0);
-    expect(state(start(t, [], 6, T0), T0 + min(13))).toMatchObject({ key: 'block2', nextKey: 'changeover2' });
+    const t = withDuration(base, 'block3', 0);
+    expect(state(start(t, [], 6, T0), T0 + min(13))).toMatchObject({ key: 'block2', nextKey: 'block4' });
   });
   it('"Volgende" skips a segment of 0 min too', () => {
-    const t = withDuration(base, 'changeover1', 0);
-    expect(state(next(start(t, [], 6, T0), T0).active, T0).key).toBe('block2');
+    const t = withDuration(base, 'block2', 0);
+    expect(state(next(start(t, [], 6, T0), T0).active, T0).key).toBe('block3');
   });
   it('a first segment of 0 min is skipped at the start', () => {
     const t = withDuration(base, 'block1', 0);
-    expect(state(start(t, [], 6, T0), T0).key).toBe('changeover1');
+    expect(state(start(t, [], 6, T0), T0).key).toBe('block2');
     expect(advance(start(t, [], 6, T0), T0).ended).toEqual([]);
+  });
+  it('a closing of 0 min: the match is the last segment that ends', () => {
+    const t = withDuration(base, 'closing', 0);
+    const a = advance(start(t, [], 6, T0), T0 + min(55));
+    expect(a.ended.at(-1)).toBe('match');
+    expect(state(a.active, T0 + min(55)).finished).toBe(true);
   });
 });
 
@@ -168,7 +184,7 @@ describe('end of the training (case 4) and old stands (case 2)', () => {
   it('a stand that is days old but paused is, by the clock, not over', () => {
     const p = pause(begin(), T0 + min(5));
     expect(isOver(p, T0 + 3 * 24 * 3600 * 1000)).toBe(false);
-    expect(pause(advance(begin(), T0 + min(61)).active, T0 + min(61)).currentIndex).toBe(9);
+    expect(pause(advance(begin(), T0 + min(61)).active, T0 + min(61)).currentIndex).toBe(6);
   });
 });
 
@@ -198,11 +214,11 @@ describe('live end versus catch-up (B44, B63, B100)', () => {
     expect(liveEnd(advance(begin(), T0 + min(10) + LIVE_END_MS + 1), T0 + min(10) + LIVE_END_MS + 1)).toBeNull();
   });
   it('catch-up after being hidden: only the last end could be live, older ends never', () => {
-    const now = T0 + min(22) + 500; // block1, changeover1 and block2 ended; block2 just now
+    const now = T0 + min(30) + 500; // block1, block2 and block3 ended; block3 just now
     const a = advance(begin(), now);
-    expect(a.ended).toEqual(['block1', 'changeover1', 'block2']);
-    expect(liveEnd(a, now)).toBe('block2');
-    const later = T0 + min(23);
+    expect(a.ended).toEqual(['block1', 'block2', 'block3']);
+    expect(liveEnd(a, now)).toBe('block3');
+    const later = T0 + min(31);
     expect(liveEnd(advance(begin(), later), later)).toBeNull();
   });
   it('nothing ended → null', () => {

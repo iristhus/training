@@ -1,375 +1,622 @@
-/* Execution mode S6–S12 (schermontwerpen v3, contrast tables). Light or dark (B46, B86).
-   All controls >= 56 x 56 px, main buttons 72 px high (B45, K20). */
+/* Execution mode S6–S12 in style A "Kalklijn" (schermontwerpen.html v5, stijl-kalklijn.md). Same tokens as
+   the rest of the app (B144). Controls >= 56 x 56 px, main buttons 72 px high (B45, K20). */
 .ux-screen {
-  --fg: #111111;
-  --fg2: #3d3d3d;
-  --bg: #ffffff;
-  --go-bg: #0b5d1e;
-  --go-fg: #ffffff;
-  --link: #0a4ba8;
-  --warn: #6b3a00;
-  --warn-bg: #fff1d6;
-  --done: #0b5d1e;
-  --now: #111111;
-  --todo: #767676;
-  --rule: #999999;
   min-height: 100vh;
+  /* the visible height: on Android Chrome 100vh ignores the address bar, so the page would scroll (B43) */
+  min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--c-bg);
+  color: var(--c-text);
   display: flex;
   flex-direction: column;
   position: relative;
 }
-.theme-dark .ux-screen {
-  --fg: #ffffff;
-  --fg2: #d0d0d0;
-  --bg: #111111;
-  --go-bg: #7bd88f;
-  --go-fg: #111111;
-  --link: #9cc3ff;
-  --warn: #ffd9a0;
-  --warn-bg: #111111;
-  --done: #ffd34d;
-  --now: #ffffff;
-  --todo: #8a8a8a;
-}
-.theme-dark {
-  background: #111111;
-}
-
 .ux-screen .sec {
-  color: var(--fg2);
-}
-.ux-screen .small {
-  font-size: 14px;
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
 }
 .ux-screen .tiny {
   font-size: 12px;
-  margin: 4px 14px;
+  margin: 4px var(--sp-screen);
 }
-.ux-screen .kader {
-  border: 2px solid currentColor;
-  border-radius: 10px;
-  padding: 8px 10px;
-}
+
+/* ---------- buttons ---------- */
 .ubtn {
-  min-height: 56px;
-  min-width: 56px;
-  border-radius: 12px;
-  border: 3px solid var(--fg);
-  background: var(--bg);
-  color: var(--fg);
-  font-weight: 800;
-  font-size: 18px;
+  min-height: var(--tap-ux);
+  min-width: var(--tap-ux);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-family: inherit;
+  gap: 8px;
+  font-family: var(--f-body);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-btn-ux);
   padding: 0 12px;
+  border-radius: var(--r-l);
+  border: var(--bw-2) solid var(--c-text);
+  background: var(--c-surface);
+  color: var(--c-text);
   text-decoration: none;
   cursor: pointer;
 }
 .ubtn.main {
-  min-height: 72px;
-  font-size: 20px;
+  min-height: var(--tap-main);
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  font-size: var(--fs-btn-main);
 }
 .ubtn.go {
-  background: var(--go-bg);
-  color: var(--go-fg);
-  border-color: var(--go-bg);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  border-color: var(--c-primary);
 }
 .ubtn.geel {
-  background: #ffd34d;
-  color: #111111;
-  border-color: #111111;
+  background: var(--c-cheat);
+  color: var(--c-on-cheat);
+  border-color: var(--c-cheat-edge);
 }
-.theme-dark .ubtn.geel {
-  border-color: #ffd34d;
+.ubtn.num {
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-chip);
 }
 .ubtn.warn-btn {
-  color: var(--warn);
-  border-color: var(--warn);
-  font-size: 16px;
+  color: var(--c-warn-text);
+  background: var(--c-warn-bg);
+  border-color: var(--c-warn-border);
+  font-size: var(--fs-body);
 }
 .ux-full {
   grid-column: 1 / 3;
   width: 100%;
 }
 .ux-wide {
-  margin: 6px 14px 0;
+  margin: 6px var(--sp-screen) 0;
 }
 .ulink {
   display: inline-flex;
-  min-height: 56px;
   align-items: center;
-  font-size: 16px;
+  gap: 6px;
+  min-height: var(--tap-ux);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--c-link);
   text-decoration: underline;
-  font-weight: 700;
-  color: var(--link);
+  align-self: flex-start;
 }
 .uwarn {
-  color: var(--warn);
-  background: var(--warn-bg);
-  border: 2px solid var(--warn);
-  border-radius: 8px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--c-warn-text);
+  background: var(--c-warn-bg);
+  border: var(--bw-1) solid var(--c-warn-border);
+  border-radius: var(--r-s);
   padding: 4px 8px;
-  font-size: 14px;
-  margin: 4px 0;
+  font-size: var(--fs-small);
+}
+.uwarn > .ic {
+  margin-top: 1px;
 }
 .uok {
-  background: #e8f5ea;
-  color: #0b5d1e;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--c-ok-bg);
+  color: var(--c-ok-text);
+  border-radius: var(--r-s);
   padding: 6px 10px;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--fs-list);
+  font-weight: var(--fw-bold);
+}
+/* frame with accent stripe: DAARNA, S6 match line, S12 */
+.kader {
+  background: var(--c-surface);
+  border-left: 6px solid var(--c-primary);
+  border-radius: var(--r-s);
+  padding: 10px 12px;
+}
+.tip {
+  border: var(--bw-1) solid var(--c-text);
+  border-radius: var(--r-m);
+  padding: 4px 8px;
+  font-size: var(--fs-small);
 }
 
+/* ---------- timer S7/S8 ---------- */
 .ux-top {
-  padding: 8px 14px 0;
+  padding: 10px var(--sp-screen) 0;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
+}
+.ux-top .ubtn {
+  border-color: var(--c-rule);
 }
 .ux-progress-wrap {
   flex: 1;
 }
 .ux-progress-wrap p {
-  margin: 6px 0 0;
+  margin-top: 6px;
 }
 .prog {
   display: flex;
-  gap: 3px;
+  gap: 4px;
+  height: 14px;
 }
 .prog div {
-  height: 10px;
   flex-basis: 0;
+  border-radius: 2px;
 }
 .p-done {
-  background: var(--done);
+  background: var(--c-prog-done);
 }
 .p-now {
-  background: var(--now);
+  background: var(--c-prog-now);
+  box-shadow:
+    0 0 0 2px var(--c-bg),
+    0 0 0 4px var(--c-prog-now);
 }
 .p-todo {
-  background: var(--todo);
+  background: var(--c-prog-todo);
 }
 
 .ux-now {
-  padding: 14px 14px 0;
+  padding: 14px var(--sp-screen) 0;
   text-align: center;
 }
 .now-label {
-  font-size: 16px;
-  margin: 0;
-  letter-spacing: 0.05em;
+  display: inline-block;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  font-size: 18px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  padding: 2px 12px;
+  border-radius: var(--r-s);
 }
 .now-name {
-  font-size: 28px;
-  font-weight: 800;
-  margin: 4px 0 0;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  font-size: var(--fs-name);
+  line-height: var(--lh-head);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
 }
+/* K39: 124 px; 108 px when the time in the loaded font is wider than the room (timerFit.ts). */
 .now-time {
-  font-size: 96px;
-  font-weight: 800;
-  margin: 6px 0 0;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-timer);
+  line-height: var(--lh-timer);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  letter-spacing: -0.01em;
+  margin: 8px 0 4px;
+  white-space: nowrap;
 }
-.now-sub {
-  font-size: 16px;
-  margin: 4px 0 0;
+.now-time.tmr--fallback {
+  font-size: var(--fs-timer-fallback);
 }
+
+/* DAARNA (B142, B150, K33): frame with accent stripe; tappable with a round arrow button */
 .ux-next {
-  margin: 16px 14px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px var(--sp-screen) 0;
+  min-height: var(--tap-ux);
+  color: inherit;
+  text-decoration: none;
+}
+.ux-next.off {
+  border-left-color: var(--c-closing);
+}
+.daarna-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .next-label {
-  font-size: 14px;
-  margin: 0;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  font-size: var(--fs-label);
 }
 .next-text {
   font-size: 20px;
-  font-weight: 700;
-  margin: 2px 0 0;
+  font-weight: var(--fw-bold);
+  margin-top: 2px;
+  line-height: 1.2;
+  /* B128 point 4: long names wrap instead of being cut off */
+  overflow-wrap: anywhere;
 }
+.next-hint {
+  font-size: var(--fs-small);
+  color: var(--c-text-2);
+  margin-top: 2px;
+}
+.chev {
+  width: var(--tap-prep);
+  height: var(--tap-prep);
+  border-radius: var(--r-round);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* B128 point 1: status on two lines; "scherm kan uitgaan" in the warning colour (B63). */
 .ux-status {
-  margin: 8px 14px 0;
+  margin: 10px var(--sp-screen) 0;
+}
+.ux-status > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status-warn {
+  color: var(--c-warn-text);
+  font-weight: 700;
 }
 .ux-buttons {
   margin-top: auto;
-  padding: 16px 14px;
+  padding: 16px var(--sp-screen);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 .ux-bottom {
   margin-top: auto;
-  padding: 16px 14px;
+  padding: 16px var(--sp-screen);
   display: grid;
   gap: 10px;
 }
+.ux-stack {
+  grid-template-columns: 1fr;
+}
 
+/* ---------- header in execution mode ---------- */
 .uhead {
   padding: 6px 12px;
+}
+.uhead .ubtn {
+  background: transparent;
+  color: var(--c-on-header);
+  border-color: var(--c-on-header);
+}
+/* K34: back button "Timer" with the remaining time under it */
+.ubtn.back-timer {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1;
+  padding: 0 10px;
+  min-width: 80px;
+}
+.back-timer-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--rule);
+  gap: 2px;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  font-size: 13px;
 }
-.uhead h1 {
-  font-size: 18px;
-  margin: 0;
-  flex: 1;
+.back-timer-time {
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
 }
 .ux-body {
-  padding: 8px 14px;
+  padding: 12px var(--sp-screen) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- S6, S7c ---------- */
+.ux-chips {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
 }
 .tog {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--rule);
-  font-size: 18px;
-  font-weight: 700;
+  padding: 8px 0;
+  border-bottom: var(--bw-1) solid var(--c-rule);
+  font-size: var(--fs-btn-ux);
+  font-weight: var(--fw-semi);
 }
 .tog-last {
   border-bottom: 0;
+}
+.tog-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .tog-buttons {
   display: flex;
   gap: 6px;
 }
-.ux-chips {
-  display: flex;
-  gap: 6px;
-  justify-content: space-between;
-  margin-bottom: 8px;
+.ux-screen .ux-body.tight {
+  gap: 0;
 }
 
+/* ---------- cheat sheet S9/S10 ---------- */
 .sheet-body {
-  padding: 6px 14px 16px;
+  padding: 8px var(--sp-screen) 16px;
+  display: flex;
+  flex-direction: column;
 }
 .sheet-name {
-  font-size: 22px;
-  font-weight: 800;
-  margin: 0 0 4px;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  font-size: var(--fs-sheet);
+  line-height: 1;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+[data-sheet='match'] .sheet-name {
+  margin-bottom: 2px;
 }
 .sheet-sub {
-  font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-semi);
   margin: 0 0 4px;
 }
-/* The sketch sits on its own light card in both themes (contrast table "Schets"). */
-.ux-screen .sketch {
-  background: #ffffff;
-  border-radius: 6px;
+.sheet-body > .uwarn,
+.sheet-body > .tip {
+  margin-bottom: 4px;
 }
-.sketch-match svg {
-  max-height: 190px;
+.sketch-match,
+.legend-match {
+  width: 236px;
+  align-self: center;
 }
-.legend {
-  font-size: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin: 4px 0;
-}
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.sketch-icon {
-  background: #ffffff;
-  border-radius: 2px;
-}
-.ux-screen .explanation {
-  font-size: 15px;
-  line-height: 1.3;
-  margin: 4px 0;
-  padding-left: 20px;
+.meta2 {
+  font-size: var(--fs-small);
+  margin-top: 2px;
 }
 .ux-screen .explanation.small {
-  font-size: 14px;
+  font-size: var(--fs-small);
+  line-height: 1.25;
+  margin: 0 0 2px;
 }
 .ut {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--fs-tiny);
 }
-.ut th,
-.ut td {
-  border-bottom: 1px solid var(--rule);
-  padding: 2px 6px;
+.ut th {
   text-align: left;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  font-size: var(--fs-tiny);
+  border-bottom: var(--bw-1) solid var(--c-text);
+  padding: 1px 6px;
 }
-.ut tr.today {
-  font-weight: 700;
-  outline: 2px solid currentColor;
+.ut td {
+  padding: 1px 6px;
+  border-bottom: 1px solid var(--c-rule);
+}
+.ut tr.today td {
+  background: var(--c-ok-bg);
+  color: var(--c-ok-text);
+  font-weight: var(--fw-bold);
+}
+.ut .ic {
+  margin-left: 2px;
 }
 .tiny-ux {
-  font-size: 13px;
-  margin: 2px 0 0;
+  font-size: var(--fs-tiny);
+  margin-top: 2px;
 }
 
+/* ---------- S11b, S12 ---------- */
 .done-body {
-  padding: 60px 14px 0;
+  padding: 60px var(--sp-screen) 0;
   text-align: center;
 }
 .done-check {
-  font-size: 44px;
-  margin: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-round);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--bw-chalk) solid var(--c-chalk);
+  box-shadow: 0 0 0 3px var(--c-primary);
 }
-.done-title {
-  font-size: 28px;
-  font-weight: 800;
-  margin: 4px 0;
+.big2 {
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  font-size: 34px;
+  line-height: var(--lh-head);
+  margin: 12px 0 4px;
 }
 .done-line {
   font-size: 17px;
-  margin: 0;
 }
 .done-kept {
-  margin-top: 16px;
+  margin-top: 14px;
 }
-
 .continue-body {
   padding: 60px 18px 0;
 }
 .continue-title {
-  font-size: 28px;
-  font-weight: 800;
   margin: 0 0 16px;
 }
 .continue-line {
   font-size: 17px;
-  margin: 6px 0 0;
+  margin-top: 6px;
 }
 .continue-line:first-child {
   margin-top: 0;
 }
 .continue-time {
-  font-size: 44px;
-  font-weight: 800;
-  margin: 6px 0 0;
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-timer-s12);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  margin-top: 6px;
 }
-.ux-stack {
-  grid-template-columns: 1fr;
+.head-time {
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-on-header);
 }
 
-/* Dialogs in execution mode follow the theme (B128 point 7): no white text on a white card. */
-.theme-dark .dialog {
-  background: #111111;
-  color: #ffffff;
-  border-color: #ffffff;
-}
-.theme-dark .overlay {
-  background: rgba(0, 0, 0, 0.6);
+/* Compact for a low visible height (B156, B157; stijl-kalklijn.md §8, ontwerp v5.1): Chrome on the S24
+   leaves 360 x 655. Same markup, other sizes; controls stay 56/72 px (D21) and the S9 sketch 272 px (D22). */
+@media (height < 780px) {
+  :root {
+    --fs-timer: 108px;
+    --fs-timer-fallback: 96px;
+    --fs-name: 28px;
+    --fs-sheet: 24px;
+  }
+  /* S7/S8 */
+  .ux-top {
+    padding-top: 6px;
+  }
+  .ux-progress-wrap p {
+    margin-top: 4px;
+  }
+  .ux-now {
+    padding-top: 6px;
+  }
+  .now-label {
+    font-size: 16px;
+    padding: 1px 10px;
+  }
+  .now-name {
+    margin-top: 2px;
+  }
+  .now-time {
+    line-height: 0.86;
+    margin: 4px 0 2px;
+  }
+  .ux-next {
+    margin-top: 8px;
+  }
+  .ux-next.kader {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .next-text {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+  .next-hint {
+    display: none;
+  }
+  .ux-status {
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+  .ux-wide {
+    margin-top: 6px;
+  }
+  .ux-buttons {
+    padding: 8px var(--sp-screen) 12px;
+    gap: 8px;
+  }
+  /* S9/S10 */
+  .uhead {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .sheet-body {
+    padding-top: 6px;
+    padding-bottom: 0;
+  }
+  .sheet-name {
+    margin-bottom: 4px;
+  }
+  .sheet-body > .sketch:not(.sketch-match),
+  .sheet-body > .legend:not(.legend-match) {
+    width: min(272px, 100%);
+    align-self: center;
+  }
+  /* S10: legend beside the sketch instead of under it */
+  .sheet-body[data-sheet='match'] {
+    display: grid;
+    grid-template-columns: 1fr 108px;
+  }
+  .sheet-body[data-sheet='match'] > * {
+    grid-column: 1 / -1;
+  }
+  .sheet-body[data-sheet='match'] > .ulink {
+    justify-self: start;
+  }
+  .sheet-body[data-sheet='match'] > .sketch-match {
+    grid-column: 1;
+    width: auto;
+    align-self: stretch;
+    margin-bottom: 4px;
+    border-radius: 6px 0 0 6px;
+  }
+  .sheet-body[data-sheet='match'] > .legend-match {
+    grid-column: 2;
+    width: auto;
+    align-self: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 2px;
+    border-top: 2px solid var(--sk-frame);
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+    margin: 0 0 4px;
+  }
+  .sheet-body .explanation {
+    font-size: 14px;
+    line-height: 1.25;
+    margin: 2px 0;
+  }
+  .ut td,
+  .ut th {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.25;
+  }
+  /* S9/S10: warnings and tip tighter; a smaller sketch when there are 2 or 3 warnings */
+  .sheet-body > .uwarn,
+  .sheet-body > .tip {
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 2px 8px;
+    margin-bottom: 2px;
+  }
+  .sheet-body:not([data-sheet='match']):has(> .uwarn ~ .uwarn) > .sketch,
+  .sheet-body:not([data-sheet='match']):has(> .uwarn ~ .uwarn) > .legend {
+    width: min(236px, 100%);
+  }
+  .sheet-body:not([data-sheet='match']):has(> .uwarn ~ .uwarn ~ .uwarn) > .sketch,
+  .sheet-body:not([data-sheet='match']):has(> .uwarn ~ .uwarn ~ .uwarn) > .legend {
+    width: min(200px, 100%);
+  }
 }

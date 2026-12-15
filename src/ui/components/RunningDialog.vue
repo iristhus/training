@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // "Er loopt nog een training" (architectuur §5.3 case 1; teksten-bouwfase.md §2, B105).
-// Shown at "▶ Start" only, while F4-04 is open; any other trigger only has to set run.confirmRunning.
+// Shown at "Start" only, while F4-04 is open; any other trigger only has to set run.confirmRunning.
 import { computed } from 'vue';
 import { continueRunning, run, stopAndStartAgain } from '../run';
 import { nameOf, timer } from '../runView';
@@ -20,10 +20,13 @@ const lines = computed(() => {
 
 <template>
   <div v-if="run.confirmRunning && lines" class="overlay" role="dialog" aria-modal="true" :aria-label="T.runningTitle">
-    <div class="card dialog">
+    <div class="dialog">
       <p class="dialog-title">{{ T.runningTitle }}</p>
-      <p class="dialog-text">{{ lines.training }}<br />{{ lines.now }}</p>
+      <p class="dialog-text">
+        <b>{{ lines.training }}</b><br />{{ lines.now }}
+      </p>
       <p class="dialog-text">{{ T.runningWarning }}</p>
+      <!-- K38: in preparation "Ja" is the green button, as drawn in v5 -->
       <div class="dialog-buttons">
         <button type="button" class="btn prim big" @click="stopAndStartAgain">{{ T.runningYes }}</button>
         <button type="button" class="btn big" @click="continueRunning">{{ T.runningNo }}</button>

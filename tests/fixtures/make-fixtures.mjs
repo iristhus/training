@@ -79,6 +79,8 @@ const base = [
       { kind: 'pole', count: 4, markerOnly: true },
     ],
   }),
+  // W-02 (B139): a fourth form that fits every number, so a training has 4 different blocks.
+  ex('fx-india', 'Testvorm India', 4, 8, [{ length: 18, width: 12 }]),
 ];
 
 const write = (file, exercises, version) =>
