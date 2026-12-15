@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 230" role="img" aria-label="Schets Dribbeltikspel: vierkant vak van 15 bij 15 meter met 8 hoedjes op de hoeken en de middens; vijf kinderen en een tikker dribbelen elk met een eigen bal; de tikker dribbelt naar een ander kind">
+  <rect class="paper" x="0" y="0" width="332" height="230"/>
+  <rect class="field field-line" x="71" y="12" width="190" height="190"/>
+  <path class="cone" d="M71,6 l6,11 h-12z"/>
+  <path class="cone" d="M71,196 l6,11 h-12z"/>
+  <path class="cone" d="M166,6 l6,11 h-12z"/>
+  <path class="cone" d="M166,196 l6,11 h-12z"/>
+  <path class="cone" d="M261,6 l6,11 h-12z"/>
+  <path class="cone" d="M261,196 l6,11 h-12z"/>
+  <path class="cone" d="M71,101 l6,11 h-12z"/>
+  <path class="cone" d="M261,101 l6,11 h-12z"/>
+  <circle class="child" cx="103.3" cy="55.7" r="9"/>
+  <circle class="ball" cx="116.6" cy="61.4" r="5"/>
+  <circle class="child" cx="228.7" cy="51.9" r="9"/>
+  <circle class="ball" cx="228.7" cy="66.2" r="5"/>
+  <circle class="child" cx="107.1" cy="173.5" r="9"/>
+  <circle class="ball" cx="120.4" cy="167.8" r="5"/>
+  <circle class="child" cx="230.6" cy="175.4" r="9"/>
+  <circle class="ball" cx="217.3" cy="179.2" r="5"/>
+  <circle class="child" cx="150.8" cy="114.6" r="9"/>
+  <circle class="ball" cx="164.1" cy="120.3" r="5"/>
+  <path class="dribble" d="M124.2,69 L127.2,72.9 L132.9,69.4 L135.9,73.3 L139,77.1 L144.7,73.7 L147.7,77.5 L150.7,81.4 L156.4,77.9 L159.4,81.8"/>
+  <path class="arrow-head" d="M166,84.2 L156,85.4 L159.1,76.9z"/>
+  <path class="dribble" d="M232.5,76.6 L230.9,81.2 L236.8,84.2 L235.2,88.9 L233.5,93.5 L239.5,96.5 L237.8,101.2 L236.2,105.8 L242.2,108.8 L240.5,113.5"/>
+  <path class="arrow-head" d="M242,120.3 L235.7,112.5 L244.5,110.5z"/>
+  <path class="dribble" d="M118.5,158.3 L119.5,153.3 L113.2,150.9 L114.2,145.9 L115.2,141 L108.9,138.5 L109.9,133.6 L110.9,128.6 L104.6,126.2 L105.6,121.2"/>
+  <path class="arrow-head" d="M103.3,114.6 L110.5,121.6 L102,124.6z"/>
+  <path class="dribble" d="M160.3,129.8 L155.6,132.1 L157,138 L155.7,142.2 L149.4,143.6 L148.1,147.9 L149.6,153.8 L144.8,156.1"/>
+  <path class="arrow-head" d="M141.3,162.1 L142,152.1 L149.7,156.6z"/>
+  <path class="tagger" d="M200.2,95 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="200.2" y="111" text-anchor="middle">T</text>
+  <circle class="ball" cx="200.2" cy="126" r="5"/>
+  <path class="dribble" d="M209.7,133.6 L223.4,157.9"/>
+  <path class="arrow-head" d="M226.8,164 L218.5,158.4 L226.3,153.9z"/>
+  <rect class="trainer" x="22" y="97" width="20" height="20"/>
+  <text class="label-inverse" x="32" y="111" text-anchor="middle">Tr</text>
+  <text class="label" x="166" y="224" text-anchor="middle">15 x 15 m</text>
+</svg>

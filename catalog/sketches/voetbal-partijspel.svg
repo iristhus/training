@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 212" role="img" aria-label="Schets Voetbal partijspel: rechthoekig veld met een klein doeltje midden op elke korte zijde en vijf hoedjes langs elke lange zijde; drie kinderen van team A en drie van team B; een kind dribbelt de bal over de zijlijn het veld weer in; de trainer staat met reserveballen aan de kant">
+  <rect class="paper" x="0" y="0" width="332" height="212"/>
+  <rect class="field field-line" x="26" y="16" width="280" height="140"/>
+  <line class="zone-line" x1="166" y1="16" x2="166" y2="156"/>
+  <rect class="goal" x="16" y="71" width="10" height="30"/>
+  <rect class="goal" x="306" y="71" width="10" height="30"/>
+  <path class="cone" d="M26,0 l6,11 h-12z"/>
+  <path class="cone" d="M26,160 l6,11 h-12z"/>
+  <path class="cone" d="M96,0 l6,11 h-12z"/>
+  <path class="cone" d="M96,160 l6,11 h-12z"/>
+  <path class="cone" d="M166,0 l6,11 h-12z"/>
+  <path class="cone" d="M166,160 l6,11 h-12z"/>
+  <path class="cone" d="M236,0 l6,11 h-12z"/>
+  <path class="cone" d="M236,160 l6,11 h-12z"/>
+  <path class="cone" d="M306,0 l6,11 h-12z"/>
+  <path class="cone" d="M306,160 l6,11 h-12z"/>
+  <circle class="team-a" cx="96" cy="60" r="10"/>
+  <text class="label-inverse" x="96" y="64" text-anchor="middle">A</text>
+  <circle class="team-a" cx="130" cy="126" r="10"/>
+  <text class="label-inverse" x="130" y="130" text-anchor="middle">A</text>
+  <circle class="team-a" cx="204" cy="88" r="10"/>
+  <text class="label-inverse" x="204" y="92" text-anchor="middle">A</text>
+  <rect class="team-b" x="60" y="88" width="20" height="20"/>
+  <text class="label-inverse" x="70" y="102" text-anchor="middle">B</text>
+  <rect class="team-b" x="230" y="60" width="20" height="20"/>
+  <text class="label-inverse" x="240" y="74" text-anchor="middle">B</text>
+  <rect class="team-b" x="162" y="184" width="20" height="20"/>
+  <text class="label-inverse" x="172" y="198" text-anchor="middle">B</text>
+  <circle class="ball" cx="158" cy="186" r="5"/>
+  <path class="dribble" d="M158,176 L160.7,172 L155.7,167.7 L158.4,163.7 L161.2,159.8 L156.1,155.5 L158.9,151.5 L161.6,147.5 L156.6,143.2 L159.3,139.2 L162.1,135.3 L157,131 L159.8,127"/>
+  <path class="arrow-head" d="M160,120 L164.2,129.2 L155.2,128.8z"/>
+  <rect class="trainer" x="70" y="184" width="20" height="20"/>
+  <text class="label-inverse" x="80" y="198" text-anchor="middle">Tr</text>
+  <circle class="ball" cx="98" cy="198" r="5"/>
+  <circle class="ball" cx="110" cy="198" r="5"/>
+  <circle class="ball" cx="122" cy="198" r="5"/>
+</svg>

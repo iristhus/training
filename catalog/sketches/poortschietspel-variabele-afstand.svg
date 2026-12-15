@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 214" role="img" aria-label="Schets Poortschietspel met variabele afstand: in het midden een lijn met vier poortjes van hoedjes; aan beide kanten lijnen op 3, 5 en 7 meter; vier tweetallen staan tegenover elkaar op dezelfde afstand en spelen de bal door een poortje naar elkaar">
+  <rect class="paper" x="0" y="0" width="332" height="214"/>
+  <rect class="field field-line" x="26" y="14" width="280" height="168"/>
+  <line class="zone-line" x1="124" y1="14" x2="124" y2="182"/>
+  <path class="cone" d="M124,8 l6,11 h-12z"/>
+  <path class="cone" d="M124,50 l6,11 h-12z"/>
+  <path class="cone" d="M124,92 l6,11 h-12z"/>
+  <path class="cone" d="M124,134 l6,11 h-12z"/>
+  <path class="cone" d="M124,176 l6,11 h-12z"/>
+  <line class="zone-line" x1="208" y1="14" x2="208" y2="182"/>
+  <path class="cone" d="M208,8 l6,11 h-12z"/>
+  <path class="cone" d="M208,50 l6,11 h-12z"/>
+  <path class="cone" d="M208,92 l6,11 h-12z"/>
+  <path class="cone" d="M208,134 l6,11 h-12z"/>
+  <path class="cone" d="M208,176 l6,11 h-12z"/>
+  <line class="zone-line" x1="96" y1="14" x2="96" y2="182"/>
+  <path class="cone" d="M96,8 l6,11 h-12z"/>
+  <path class="cone" d="M96,50 l6,11 h-12z"/>
+  <path class="cone" d="M96,92 l6,11 h-12z"/>
+  <path class="cone" d="M96,134 l6,11 h-12z"/>
+  <path class="cone" d="M96,176 l6,11 h-12z"/>
+  <line class="zone-line" x1="236" y1="14" x2="236" y2="182"/>
+  <path class="cone" d="M236,8 l6,11 h-12z"/>
+  <path class="cone" d="M236,50 l6,11 h-12z"/>
+  <path class="cone" d="M236,92 l6,11 h-12z"/>
+  <path class="cone" d="M236,134 l6,11 h-12z"/>
+  <path class="cone" d="M236,176 l6,11 h-12z"/>
+  <line class="zone-line" x1="68" y1="14" x2="68" y2="182"/>
+  <path class="cone" d="M68,8 l6,11 h-12z"/>
+  <path class="cone" d="M68,50 l6,11 h-12z"/>
+  <path class="cone" d="M68,92 l6,11 h-12z"/>
+  <path class="cone" d="M68,134 l6,11 h-12z"/>
+  <path class="cone" d="M68,176 l6,11 h-12z"/>
+  <line class="zone-line" x1="264" y1="14" x2="264" y2="182"/>
+  <path class="cone" d="M264,8 l6,11 h-12z"/>
+  <path class="cone" d="M264,50 l6,11 h-12z"/>
+  <path class="cone" d="M264,92 l6,11 h-12z"/>
+  <path class="cone" d="M264,134 l6,11 h-12z"/>
+  <path class="cone" d="M264,176 l6,11 h-12z"/>
+  <path class="cone" d="M166,20 l6,11 h-12z"/>
+  <path class="cone" d="M166,38 l6,11 h-12z"/>
+  <path class="cone" d="M166,62 l6,11 h-12z"/>
+  <path class="cone" d="M166,80 l6,11 h-12z"/>
+  <path class="cone" d="M166,104 l6,11 h-12z"/>
+  <path class="cone" d="M166,122 l6,11 h-12z"/>
+  <path class="cone" d="M166,146 l6,11 h-12z"/>
+  <path class="cone" d="M166,164 l6,11 h-12z"/>
+  <circle class="child" cx="114" cy="35" r="9"/>
+  <circle class="child" cx="218" cy="35" r="9"/>
+  <circle class="ball" cx="127" cy="39" r="5"/>
+  <path class="pass" d="M134,35 L199,35"/>
+  <path class="arrow-head" d="M206,35 L197,39.5 L197,30.5z"/>
+  <circle class="child" cx="58" cy="77" r="9"/>
+  <circle class="child" cx="274" cy="77" r="9"/>
+  <circle class="ball" cx="261" cy="81" r="5"/>
+  <path class="pass" d="M254,77 L77,77"/>
+  <path class="arrow-head" d="M70,77 L79,72.5 L79,81.5z"/>
+  <circle class="child" cx="86" cy="119" r="9"/>
+  <circle class="child" cx="246" cy="119" r="9"/>
+  <circle class="ball" cx="99" cy="123" r="5"/>
+  <path class="pass" d="M106,119 L227,119"/>
+  <path class="arrow-head" d="M234,119 L225,123.5 L225,114.5z"/>
+  <circle class="child" cx="114" cy="161" r="9"/>
+  <circle class="child" cx="218" cy="161" r="9"/>
+  <circle class="ball" cx="205" cy="165" r="5"/>
+  <path class="pass" d="M198,161 L133,161"/>
+  <path class="arrow-head" d="M126,161 L135,156.5 L135,165.5z"/>
+  <text class="label" x="208" y="200" text-anchor="middle">3 m</text>
+  <text class="label" x="124" y="200" text-anchor="middle">3 m</text>
+  <text class="label" x="236" y="200" text-anchor="middle">5 m</text>
+  <text class="label" x="96" y="200" text-anchor="middle">5 m</text>
+  <text class="label" x="264" y="200" text-anchor="middle">7 m</text>
+  <text class="label" x="68" y="200" text-anchor="middle">7 m</text>
+  <text class="label" x="166" y="200" text-anchor="middle">poortjes</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 228" role="img" aria-label="Schets Krokodillenspel: vierkant vak van 16 bij 16 meter met in het midden een strook van 4 meter breed; kinderen met een bal aan beide kanten van de strook; de krokodil staat in de strook; twee kinderen dribbelen dwars over de strook naar de overkant">
+  <rect class="paper" x="0" y="0" width="332" height="228"/>
+  <rect class="field field-line" x="70" y="12" width="192" height="192"/>
+  <line class="zone-line" x1="70" y1="84" x2="262" y2="84"/>
+  <line class="zone-line" x1="70" y1="132" x2="262" y2="132"/>
+  <path class="cone" d="M70,6 l6,11 h-12z"/>
+  <path class="cone" d="M70,198 l6,11 h-12z"/>
+  <path class="cone" d="M70,78 l6,11 h-12z"/>
+  <path class="cone" d="M70,126 l6,11 h-12z"/>
+  <path class="cone" d="M166,6 l6,11 h-12z"/>
+  <path class="cone" d="M166,198 l6,11 h-12z"/>
+  <path class="cone" d="M166,78 l6,11 h-12z"/>
+  <path class="cone" d="M166,126 l6,11 h-12z"/>
+  <path class="cone" d="M262,6 l6,11 h-12z"/>
+  <path class="cone" d="M262,198 l6,11 h-12z"/>
+  <path class="cone" d="M262,78 l6,11 h-12z"/>
+  <path class="cone" d="M262,126 l6,11 h-12z"/>
+  <circle class="child" cx="156" cy="38" r="9"/>
+  <circle class="ball" cx="170" cy="44" r="5"/>
+  <circle class="child" cx="236" cy="52" r="9"/>
+  <circle class="ball" cx="222" cy="58" r="5"/>
+  <circle class="child" cx="150" cy="172" r="9"/>
+  <circle class="ball" cx="164" cy="178" r="5"/>
+  <circle class="child" cx="110" cy="62" r="9"/>
+  <circle class="ball" cx="110" cy="76" r="5"/>
+  <path class="dribble" d="M112,86 L109.9,90.6 L114.8,93.9 L116.6,97.8 L112.8,102.8 L114.5,106.6 L119.5,109.9 L117.4,114.6 L115.2,119.2 L120.2,122.5 L122,126.4 L118.1,131.3 L119.9,135.2 L124.8,138.5 L122.7,143.1"/>
+  <path class="arrow-head" d="M124,150 L117.9,142 L126.8,140.3z"/>
+  <circle class="child" cx="220" cy="186" r="9"/>
+  <circle class="ball" cx="220" cy="172" r="5"/>
+  <path class="dribble" d="M222,162 L224.4,157.6 L219.7,154.1 L218.1,150.2 L222.2,145.5 L220.6,141.6 L215.9,138.1 L218.3,133.6 L220.7,129.2 L216,125.7 L214.4,121.8 L218.5,117.1 L217,113.2 L212.2,109.7 L214.6,105.3 L217,100.9 L212.3,97.4 L210.7,93.4 L214.8,88.8 L213.3,84.9 L208.5,81.4 L210.9,76.9"/>
+  <path class="arrow-head" d="M210,70 L215.6,78.3 L206.7,79.5z"/>
+  <path class="tagger" d="M176,96 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="176" y="112" text-anchor="middle">K</text>
+  <text class="label" x="268" y="112">strook</text>
+  <text class="label" x="268" y="126">4 m</text>
+  <text class="label" x="166" y="222" text-anchor="middle">16 x 16 m</text>
+</svg>

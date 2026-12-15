@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 172" role="img" aria-label="Schets 5 tegen 2 positiespel: rechthoekig vak van 30 bij 15 meter met markeringen op de hoeken en hoedjes langs de zijden; vijf kinderen staan rondom, twee verdedigers in het midden; de bal gaat met passes van kind naar kind; links naast het vak een wisselvak van hoedjes met een wachtend kind; de trainer staat met reserveballen aan de kant">
+  <rect class="paper" x="0" y="0" width="332" height="172"/>
+  <rect class="field field-line" x="78" y="14" width="240" height="120"/>
+  <path class="cone" d="M78,8 l6,11 h-12z"/>
+  <path class="cone" d="M78,128 l6,11 h-12z"/>
+  <path class="cone" d="M318,8 l6,11 h-12z"/>
+  <path class="cone" d="M318,128 l6,11 h-12z"/>
+  <path class="cone" d="M198,8 l6,11 h-12z"/>
+  <path class="cone" d="M198,128 l6,11 h-12z"/>
+  <path class="cone" d="M78,48 l6,11 h-12z"/>
+  <path class="cone" d="M318,48 l6,11 h-12z"/>
+  <path class="cone" d="M78,88 l6,11 h-12z"/>
+  <path class="cone" d="M318,88 l6,11 h-12z"/>
+  <path class="cone" d="M18,46 l6,11 h-12z"/>
+  <path class="cone" d="M18,94 l6,11 h-12z"/>
+  <path class="cone" d="M54,46 l6,11 h-12z"/>
+  <path class="cone" d="M54,94 l6,11 h-12z"/>
+  <circle class="child" cx="36" cy="76" r="9"/>
+  <text class="label" x="36" y="124" text-anchor="middle">wissel</text>
+  <circle class="child" cx="112" cy="36" r="9"/>
+  <circle class="child" cx="236" cy="32" r="9"/>
+  <circle class="child" cx="294" cy="84" r="9"/>
+  <circle class="child" cx="210" cy="116" r="9"/>
+  <circle class="child" cx="104" cy="108" r="9"/>
+  <path class="tagger" d="M170,62 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="170" y="78" text-anchor="middle">V</text>
+  <path class="tagger" d="M238,66 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="238" y="82" text-anchor="middle">V</text>
+  <circle class="ball" cx="118" cy="98" r="5"/>
+  <path class="pass" d="M128,102 L189.1,112.8"/>
+  <path class="arrow-head" d="M196,114 L186.4,116.9 L187.9,108z"/>
+  <path class="pass" d="M218,106 L277.2,91.6"/>
+  <path class="arrow-head" d="M284,90 L276.3,96.5 L274.2,87.7z"/>
+  <rect class="trainer" x="246" y="146" width="20" height="20"/>
+  <text class="label-inverse" x="256" y="160" text-anchor="middle">Tr</text>
+  <circle class="ball" cx="274" cy="156" r="5"/>
+  <circle class="ball" cx="286" cy="156" r="5"/>
+  <circle class="ball" cx="298" cy="156" r="5"/>
+  <text class="label" x="78" y="160">30 x 15 m (of 25 x 12 m)</text>
+</svg>

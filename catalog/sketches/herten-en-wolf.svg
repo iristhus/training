@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 226" role="img" aria-label="Schets Herten en wolf: liggend speelveld met links het startvak, daarna het schietvak en rechts twee kleine doeltjes naast elkaar; de wolf staat voor de doeltjes; een kind dribbelt van het startvak naar het schietvak, een ander schiet vanuit het schietvak op een doeltje; langs de bovenkant loopt een strook waardoor de kinderen dribbelend teruggaan naar de start">
+  <rect class="paper" x="0" y="0" width="332" height="226"/>
+  <rect class="field field-line" x="30" y="14" width="240" height="180"/>
+  <line class="zone-line" x1="30" y1="50" x2="270" y2="50"/>
+  <line class="zone-line" x1="126" y1="50" x2="126" y2="194"/>
+  <line class="zone-line" x1="198" y1="50" x2="198" y2="194"/>
+  <rect class="goal" x="270" y="70" width="10" height="36"/>
+  <rect class="goal" x="270" y="138" width="10" height="36"/>
+  <path class="cone" d="M30,44 l6,11 h-12z"/>
+  <path class="cone" d="M30,188 l6,11 h-12z"/>
+  <path class="cone" d="M120,44 l6,11 h-12z"/>
+  <path class="cone" d="M120,188 l6,11 h-12z"/>
+  <path class="cone" d="M132,44 l6,11 h-12z"/>
+  <path class="cone" d="M132,188 l6,11 h-12z"/>
+  <path class="cone" d="M198,44 l6,11 h-12z"/>
+  <path class="cone" d="M198,188 l6,11 h-12z"/>
+  <path class="cone" d="M30,8 l6,11 h-12z"/>
+  <path class="cone" d="M70,8 l6,11 h-12z"/>
+  <path class="cone" d="M110,8 l6,11 h-12z"/>
+  <path class="cone" d="M150,8 l6,11 h-12z"/>
+  <path class="cone" d="M190,8 l6,11 h-12z"/>
+  <path class="cone" d="M230,8 l6,11 h-12z"/>
+  <path class="cone" d="M270,8 l6,11 h-12z"/>
+  <path class="cone" d="M270,44 l6,11 h-12z"/>
+  <path class="cone" d="M270,188 l6,11 h-12z"/>
+  <circle class="child" cx="56" cy="92" r="9"/>
+  <circle class="ball" cx="70" cy="96" r="5"/>
+  <circle class="child" cx="60" cy="160" r="9"/>
+  <circle class="ball" cx="74" cy="156" r="5"/>
+  <circle class="child" cx="88" cy="126" r="9"/>
+  <circle class="ball" cx="100" cy="120" r="5"/>
+  <path class="dribble" d="M108,116 L112.6,117.4 L115.1,111.3 L119.8,112.6 L124.4,114 L126.9,107.9 L131.5,109.3 L136.1,110.7 L138.6,104.5 L143.3,105.9"/>
+  <path class="arrow-head" d="M150,104 L142.6,110.8 L140.1,102.1z"/>
+  <circle class="child" cx="170" cy="150" r="9"/>
+  <circle class="ball" cx="184" cy="146" r="5"/>
+  <path class="pass" d="M192,144 L261.2,158.6"/>
+  <path class="arrow-head" d="M268,160 L258.3,162.5 L260.1,153.7z"/>
+  <circle class="child" cx="232" cy="32" r="9"/>
+  <circle class="ball" cx="218" cy="32" r="5"/>
+  <path class="dribble" d="M208,32 L203.9,29.1 L199.9,33.8 L195.8,33.8 L191.8,29.1 L187.8,32 L183.7,34.9 L179.7,30.2 L175.6,30.2 L171.6,34.9 L167.5,32 L163.4,29.1 L159.4,33.8 L155.3,33.8 L151.3,29.1 L147.2,32 L143.2,34.9 L139.2,30.2 L135.1,30.2 L131.1,34.9 L127,32"/>
+  <path class="arrow-head" d="M120,32 L129,27.5 L129,36.5z"/>
+  <path class="tagger" d="M238,100 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="238" y="116" text-anchor="middle">W</text>
+  <text class="label" x="78" y="212" text-anchor="middle">start 8 m</text>
+  <text class="label" x="162" y="212" text-anchor="middle">schietvak 6 m</text>
+  <text class="label" x="234" y="212" text-anchor="middle">6 m</text>
+  <text class="label" x="38" y="36">terug</text>
+</svg>

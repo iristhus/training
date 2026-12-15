@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 204" role="img" aria-label="Schets Hinkel estafette met bal: vak van 10 bij 10 meter; drie groepjes kinderen staan achter elkaar bij de start, elk groepje met een hoedje als start en een hoedje als markering aan de overkant; de voorste hinkelt met de bal naar de markering en speelt de bal terug naar de volgende">
+  <rect class="paper" x="0" y="0" width="332" height="204"/>
+  <rect class="field field-line" x="96" y="14" width="150" height="150"/>
+  <path class="cone" d="M96,44 l6,11 h-12z"/>
+  <path class="cone" d="M234,44 l6,11 h-12z"/>
+  <circle class="child" cx="80" cy="36" r="9"/>
+  <circle class="child" cx="58" cy="36" r="9"/>
+  <circle class="child" cx="136" cy="36" r="9"/>
+  <circle class="ball" cx="150" cy="40" r="5"/>
+  <path class="dribble" d="M158,38 L162.1,40.9 L166.1,36.7 L170.2,35.7 L174.3,40.3 L178.4,39.3 L182.4,35.1 L186.5,38 L190.6,40.9 L194.6,36.7 L198.7,35.7 L202.8,40.3 L206.9,39.3 L210.9,35.1 L215,38"/>
+  <path class="arrow-head" d="M222,38 L213,42.5 L213,33.5z"/>
+  <path class="pass" d="M222,26 L99,26"/>
+  <path class="arrow-head" d="M92,26 L101,21.5 L101,30.5z"/>
+  <path class="cone" d="M96,97 l6,11 h-12z"/>
+  <path class="cone" d="M234,97 l6,11 h-12z"/>
+  <circle class="child" cx="80" cy="89" r="9"/>
+  <circle class="child" cx="58" cy="89" r="9"/>
+  <circle class="child" cx="136" cy="89" r="9"/>
+  <circle class="ball" cx="150" cy="93" r="5"/>
+  <path class="dribble" d="M158,91 L162.1,93.9 L166.1,89.7 L170.2,88.7 L174.3,93.3 L178.4,92.3 L182.4,88.1 L186.5,91 L190.6,93.9 L194.6,89.7 L198.7,88.7 L202.8,93.3 L206.9,92.3 L210.9,88.1 L215,91"/>
+  <path class="arrow-head" d="M222,91 L213,95.5 L213,86.5z"/>
+  <path class="pass" d="M222,79 L99,79"/>
+  <path class="arrow-head" d="M92,79 L101,74.5 L101,83.5z"/>
+  <path class="cone" d="M96,150 l6,11 h-12z"/>
+  <path class="cone" d="M234,150 l6,11 h-12z"/>
+  <circle class="child" cx="80" cy="142" r="9"/>
+  <circle class="child" cx="136" cy="142" r="9"/>
+  <circle class="ball" cx="150" cy="146" r="5"/>
+  <path class="dribble" d="M158,144 L162.1,146.9 L166.1,142.7 L170.2,141.7 L174.3,146.3 L178.4,145.3 L182.4,141.1 L186.5,144 L190.6,146.9 L194.6,142.7 L198.7,141.7 L202.8,146.3 L206.9,145.3 L210.9,141.1 L215,144"/>
+  <path class="arrow-head" d="M222,144 L213,148.5 L213,139.5z"/>
+  <path class="pass" d="M222,132 L99,132"/>
+  <path class="arrow-head" d="M92,132 L101,127.5 L101,136.5z"/>
+  <text class="label" x="96" y="184" text-anchor="middle">start</text>
+  <text class="label" x="234" y="184" text-anchor="middle">markering</text>
+  <text class="label" x="171" y="200" text-anchor="middle">10 x 10 m</text>
+</svg>

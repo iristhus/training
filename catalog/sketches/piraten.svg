@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 200" role="img" aria-label="Schets Piraten: rechthoekig vak van 15 bij 10 meter met markeringen op de hoeken en hoedjes op de middens van de zijden; alle kinderen dribbelen met een eigen bal in het vak; een kind schiet naar de bal van een ander kind; een bal is net het vak uit en het kind haalt hem op; de trainer staat aan de kant">
+  <rect class="paper" x="0" y="0" width="332" height="200"/>
+  <rect class="field field-line" x="46" y="14" width="240" height="160"/>
+  <path class="cone" d="M46,8 l6,11 h-12z"/>
+  <path class="cone" d="M46,168 l6,11 h-12z"/>
+  <path class="cone" d="M286,8 l6,11 h-12z"/>
+  <path class="cone" d="M286,168 l6,11 h-12z"/>
+  <path class="cone" d="M166,8 l6,11 h-12z"/>
+  <path class="cone" d="M166,168 l6,11 h-12z"/>
+  <path class="cone" d="M46,88 l6,11 h-12z"/>
+  <path class="cone" d="M286,88 l6,11 h-12z"/>
+  <circle class="child" cx="84" cy="46" r="9"/>
+  <circle class="ball" cx="98" cy="52" r="5"/>
+  <circle class="child" cx="150" cy="40" r="9"/>
+  <circle class="ball" cx="164" cy="46" r="5"/>
+  <circle class="child" cx="236" cy="50" r="9"/>
+  <circle class="ball" cx="222" cy="56" r="5"/>
+  <circle class="child" cx="110" cy="112" r="9"/>
+  <circle class="ball" cx="124" cy="118" r="5"/>
+  <circle class="child" cx="196" cy="98" r="9"/>
+  <circle class="ball" cx="210" cy="104" r="5"/>
+  <circle class="child" cx="252" cy="140" r="9"/>
+  <circle class="ball" cx="238" cy="146" r="5"/>
+  <path class="dribble" d="M232,64 L232.2,69 L238.3,71.5 L234.9,78.1 L241,80.6 L241.2,85.6"/>
+  <path class="arrow-head" d="M244,92 L236.3,85.5 L244.6,82z"/>
+  <path class="dribble" d="M100,64 L100.2,69 L106.3,71.5 L102.9,78.1 L109,80.6 L109.2,85.6"/>
+  <path class="arrow-head" d="M112,92 L104.3,85.5 L112.6,82z"/>
+  <path class="pass" d="M132,120 L193.1,109.2"/>
+  <path class="arrow-head" d="M200,108 L191.9,114 L190.4,105.1z"/>
+  <circle class="ball" cx="24" cy="120" r="5"/>
+  <circle class="child" cx="76" cy="136" r="9"/>
+  <path class="run" d="M66,133 L40.7,125.9"/>
+  <path class="arrow-head" d="M34,124 L43.9,122.1 L41.4,130.8z"/>
+  <rect class="trainer" x="296" y="30" width="20" height="20"/>
+  <text class="label-inverse" x="306" y="44" text-anchor="middle">Tr</text>
+  <text class="label" x="166" y="192" text-anchor="middle">15 x 10 m</text>
+</svg>

@@ -1,0 +1,34 @@
+// Routing in the fragment (#/screen), so GitHub Pages never has to serve unknown paths
+// (architectuur §2.1). No secret and no entered value in the URL (B66, AC-43).
+import { createRouter, createWebHashHistory } from 'vue-router';
+import HomeScreen from './ui/screens/HomeScreen.vue';
+import SettingsScreen from './ui/screens/SettingsScreen.vue';
+import ProposalScreen from './ui/screens/ProposalScreen.vue';
+import ReplaceScreen from './ui/screens/ReplaceScreen.vue';
+import NoProposalScreen from './ui/screens/NoProposalScreen.vue';
+import TimerScreen from './ui/screens/TimerScreen.vue';
+import CheatSheetScreen from './ui/screens/CheatSheetScreen.vue';
+import RunSettingsScreen from './ui/screens/RunSettingsScreen.vue';
+import CountScreen from './ui/screens/CountScreen.vue';
+import DoneScreen from './ui/screens/DoneScreen.vue';
+import ContinueScreen from './ui/screens/ContinueScreen.vue';
+
+export const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    { path: '/', name: 'home', component: HomeScreen },
+    { path: '/instellingen', name: 'settings', component: SettingsScreen },
+    { path: '/voorstel', name: 'proposal', component: ProposalScreen },
+    { path: '/voorstel/vervang/:block(block1|block2|block3)', name: 'replace', component: ReplaceScreen },
+    { path: '/geen-voorstel', name: 'no-proposal', component: NoProposalScreen },
+    // Execution mode S6–S12: the theme applies here (B86).
+    { path: '/uitvoeren', name: 'run', component: TimerScreen, meta: { execution: true } },
+    { path: '/uitvoeren/spiekbrief', name: 'cheat-sheet', component: CheatSheetScreen, meta: { execution: true } },
+    { path: '/uitvoeren/instellingen', name: 'run-settings', component: RunSettingsScreen, meta: { execution: true } },
+    { path: '/uitvoeren/aantal', name: 'count-today', component: CountScreen, meta: { execution: true } },
+    { path: '/klaar', name: 'done', component: DoneScreen, meta: { execution: true } },
+    { path: '/doorgaan', name: 'continue', component: ContinueScreen, meta: { execution: true } },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+});

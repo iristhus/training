@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 226" role="img" aria-label="Schets 4 tegen 3 lijnvoetbal: rechthoekig veld van 20 bij 30 meter zonder doeltjes, met boven en onder een eindvak, zijlijnen gemarkeerd met hoedjes; vier kinderen van team A en drie van team B; een kind van team A dribbelt met de bal het onderste eindvak in; de trainer staat met reserveballen aan de kant">
+  <rect class="paper" x="0" y="0" width="332" height="226"/>
+  <rect class="field field-line" x="31" y="14" width="270" height="180"/>
+  <line class="zone-line" x1="31" y1="41" x2="301" y2="41"/>
+  <line class="zone-line" x1="31" y1="167" x2="301" y2="167"/>
+  <path class="cone" d="M31,8 l6,11 h-12z"/>
+  <path class="cone" d="M31,35 l6,11 h-12z"/>
+  <path class="cone" d="M31,161 l6,11 h-12z"/>
+  <path class="cone" d="M31,188 l6,11 h-12z"/>
+  <path class="cone" d="M301,8 l6,11 h-12z"/>
+  <path class="cone" d="M301,35 l6,11 h-12z"/>
+  <path class="cone" d="M301,161 l6,11 h-12z"/>
+  <path class="cone" d="M301,188 l6,11 h-12z"/>
+  <path class="cone" d="M166,8 l6,11 h-12z"/>
+  <path class="cone" d="M166,35 l6,11 h-12z"/>
+  <path class="cone" d="M166,161 l6,11 h-12z"/>
+  <path class="cone" d="M166,188 l6,11 h-12z"/>
+  <path class="cone" d="M31,98 l6,11 h-12z"/>
+  <path class="cone" d="M301,98 l6,11 h-12z"/>
+  <circle class="team-a" cx="90" cy="70" r="10"/>
+  <text class="label-inverse" x="90" y="74" text-anchor="middle">A</text>
+  <circle class="team-a" cx="240" cy="64" r="10"/>
+  <text class="label-inverse" x="240" y="68" text-anchor="middle">A</text>
+  <circle class="team-a" cx="126" cy="124" r="10"/>
+  <text class="label-inverse" x="126" y="128" text-anchor="middle">A</text>
+  <circle class="team-a" cx="206" cy="128" r="10"/>
+  <text class="label-inverse" x="206" y="132" text-anchor="middle">A</text>
+  <rect class="team-b" x="156" y="82" width="20" height="20"/>
+  <text class="label-inverse" x="166" y="96" text-anchor="middle">B</text>
+  <rect class="team-b" x="90" y="140" width="20" height="20"/>
+  <text class="label-inverse" x="100" y="154" text-anchor="middle">B</text>
+  <rect class="team-b" x="230" y="140" width="20" height="20"/>
+  <text class="label-inverse" x="240" y="154" text-anchor="middle">B</text>
+  <circle class="ball" cx="206" cy="142" r="5"/>
+  <path class="dribble" d="M208,150 L206.2,154.7 L212.1,157.9 L210.4,162.6 L208.6,167.2 L214.5,170.5 L212.7,175.1"/>
+  <path class="arrow-head" d="M214,182 L207.9,174 L216.8,172.3z"/>
+  <text class="label" x="38" y="32">eindvak</text>
+  <text class="label" x="38" y="186">eindvak</text>
+  <rect class="trainer" x="34" y="202" width="20" height="20"/>
+  <text class="label-inverse" x="44" y="216" text-anchor="middle">Tr</text>
+  <circle class="ball" cx="62" cy="212" r="5"/>
+  <circle class="ball" cx="74" cy="212" r="5"/>
+  <circle class="ball" cx="86" cy="212" r="5"/>
+  <text class="label" x="301" y="216" text-anchor="end">20 x 30 m (of 20 x 40 m)</text>
+</svg>

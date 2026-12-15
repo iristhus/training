@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 206" role="img" aria-label="Schets Poortschietspel vaste afstand: in het midden een lijn met vier poortjes van hoedjes; aan beide kanten een lijn waarop de bal wordt aangenomen; vier tweetallen staan tegenover elkaar op die lijnen en spelen de bal over de grond door een poortje naar elkaar">
+  <rect class="paper" x="0" y="0" width="332" height="206"/>
+  <rect class="field field-line" x="46" y="14" width="240" height="144"/>
+  <line class="zone-line" x1="166" y1="14" x2="166" y2="158"/>
+  <path class="cone" d="M46,8 l6,11 h-12z"/>
+  <path class="cone" d="M286,8 l6,11 h-12z"/>
+  <path class="cone" d="M46,44 l6,11 h-12z"/>
+  <path class="cone" d="M286,44 l6,11 h-12z"/>
+  <path class="cone" d="M46,80 l6,11 h-12z"/>
+  <path class="cone" d="M286,80 l6,11 h-12z"/>
+  <path class="cone" d="M46,116 l6,11 h-12z"/>
+  <path class="cone" d="M286,116 l6,11 h-12z"/>
+  <path class="cone" d="M46,152 l6,11 h-12z"/>
+  <path class="cone" d="M286,152 l6,11 h-12z"/>
+  <path class="cone" d="M166,18 l6,11 h-12z"/>
+  <path class="cone" d="M166,34 l6,11 h-12z"/>
+  <path class="cone" d="M166,54 l6,11 h-12z"/>
+  <path class="cone" d="M166,70 l6,11 h-12z"/>
+  <path class="cone" d="M166,90 l6,11 h-12z"/>
+  <path class="cone" d="M166,106 l6,11 h-12z"/>
+  <path class="cone" d="M166,126 l6,11 h-12z"/>
+  <path class="cone" d="M166,142 l6,11 h-12z"/>
+  <circle class="child" cx="28" cy="32" r="9"/>
+  <circle class="child" cx="304" cy="32" r="9"/>
+  <circle class="ball" cx="48" cy="36" r="5"/>
+  <path class="pass" d="M56,32 L275,32"/>
+  <path class="arrow-head" d="M282,32 L273,36.5 L273,27.5z"/>
+  <circle class="child" cx="28" cy="68" r="9"/>
+  <circle class="child" cx="304" cy="68" r="9"/>
+  <circle class="ball" cx="284" cy="72" r="5"/>
+  <path class="pass" d="M276,68 L57,68"/>
+  <path class="arrow-head" d="M50,68 L59,63.5 L59,72.5z"/>
+  <circle class="child" cx="28" cy="104" r="9"/>
+  <circle class="child" cx="304" cy="104" r="9"/>
+  <circle class="ball" cx="48" cy="108" r="5"/>
+  <path class="pass" d="M56,104 L275,104"/>
+  <path class="arrow-head" d="M282,104 L273,108.5 L273,99.5z"/>
+  <circle class="child" cx="28" cy="140" r="9"/>
+  <circle class="child" cx="304" cy="140" r="9"/>
+  <circle class="ball" cx="284" cy="144" r="5"/>
+  <path class="pass" d="M276,140 L57,140"/>
+  <path class="arrow-head" d="M50,140 L59,135.5 L59,144.5z"/>
+  <text class="label" x="46" y="176" text-anchor="middle">aannamelijn</text>
+  <text class="label" x="286" y="176" text-anchor="middle">aannamelijn</text>
+  <text class="label" x="166" y="176" text-anchor="middle">poortjes</text>
+  <text class="label" x="166" y="196" text-anchor="middle">20 x 12 m (of 15 x 10 m)</text>
+</svg>

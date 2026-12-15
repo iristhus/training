@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 228" role="img" aria-label="Schets Oversteekspel met pionnen, 1 verdediger: rechthoekig veld met in het midden drie poortjes van markeringen, getekend als hoedjes; de verdediger staat bij de poortjes; een groepje kinderen met een bal dribbelt van de startkant door de poortjes naar de overkant; langs de onderkant loopt een strook waardoor ze dribbelend teruggaan">
+  <rect class="paper" x="0" y="0" width="332" height="228"/>
+  <rect class="field field-line" x="40" y="14" width="250" height="176"/>
+  <line class="zone-line" x1="40" y1="164" x2="290" y2="164"/>
+  <path class="cone" d="M40,8 l6,11 h-12z"/>
+  <path class="cone" d="M40,158 l6,11 h-12z"/>
+  <path class="cone" d="M40,184 l6,11 h-12z"/>
+  <path class="cone" d="M290,8 l6,11 h-12z"/>
+  <path class="cone" d="M290,158 l6,11 h-12z"/>
+  <path class="cone" d="M290,184 l6,11 h-12z"/>
+  <path class="cone" d="M125,184 l6,11 h-12z"/>
+  <path class="cone" d="M205,184 l6,11 h-12z"/>
+  <path class="cone" d="M165,23 l6,11 h-12z"/>
+  <path class="cone" d="M165,43 l6,11 h-12z"/>
+  <path class="cone" d="M165,73 l6,11 h-12z"/>
+  <path class="cone" d="M165,93 l6,11 h-12z"/>
+  <path class="cone" d="M165,123 l6,11 h-12z"/>
+  <path class="cone" d="M165,143 l6,11 h-12z"/>
+  <path class="tagger" d="M188,102 l12,12 l-12,12 l-12,-12z"/>
+  <text class="label-inverse" x="188" y="118" text-anchor="middle">V</text>
+  <circle class="child" cx="70" cy="34" r="9"/>
+  <circle class="ball" cx="84" cy="38" r="5"/>
+  <path class="dribble" d="M94,36 L97.9,39.1 L102.1,35.1 L106.1,34.2 L109.9,39.1 L113.9,38.3 L118.1,34.2 L122,37.3 L125.9,40.4 L130.1,36.4 L134.1,35.6 L137.9,40.4 L141.9,39.6 L146.1,35.6 L150,38.7"/>
+  <path class="arrow-head" d="M157,39 L147.8,43.1 L148.2,34.1z"/>
+  <circle class="child" cx="84" cy="86" r="9"/>
+  <circle class="ball" cx="98" cy="90" r="5"/>
+  <path class="dribble" d="M108,88 L112.1,90.9 L116.4,86.4 L120.6,86.5 L124.7,91.2 L129,88.4 L133.3,85.7 L137.4,90.4 L141.6,90.4 L145.9,85.9 L150,88.9"/>
+  <path class="arrow-head" d="M157,89 L147.9,93.3 L148.1,84.3z"/>
+  <circle class="child" cx="70" cy="140" r="9"/>
+  <circle class="ball" cx="84" cy="144" r="5"/>
+  <path class="dribble" d="M94,142 L98.1,144.7 L101.9,140.3 L105.9,139.1 L110.1,143.6 L114.1,142.3 L117.9,137.9 L122,140.7 L126.1,143.4 L129.9,139 L133.9,137.8 L138.1,142.2 L142.1,141 L145.9,136.6 L150,139.3"/>
+  <path class="arrow-head" d="M157,139 L148.2,143.9 L147.8,134.9z"/>
+  <circle class="child" cx="110" cy="118" r="9"/>
+  <circle class="ball" cx="124" cy="120" r="5"/>
+  <path class="dribble" d="M132,124 L134.4,129.1 L140,129.1 L145.7,129.2 L148.1,134.2"/>
+  <path class="arrow-head" d="M154,138 L144,137 L148.8,129.4z"/>
+  <circle class="child" cx="266" cy="60" r="9"/>
+  <circle class="ball" cx="266" cy="76" r="5"/>
+  <circle class="child" cx="250" cy="177" r="9"/>
+  <circle class="ball" cx="236" cy="177" r="5"/>
+  <path class="dribble" d="M226,177 L222,174.1 L217.9,178.6 L213.9,178.9 L209.9,174.2 L205.8,176.7 L201.8,180 L197.7,175.7 L193.7,174.8 L189.7,179.6 L185.6,177.7 L181.6,174 L177.6,178 L173.5,179.4 L169.5,174.6 L165.4,176 L161.4,180 L157.4,176.3 L153.3,174.4 L149.3,179.2 L145.3,178.3 L141.2,174 L137.2,177.3 L133.1,179.8 L129.1,175.1 L125.1,175.4 L121,179.9 L117,177"/>
+  <path class="arrow-head" d="M110,177 L119,172.5 L119,181.5z"/>
+  <circle class="child" cx="52" cy="90" r="9"/>
+  <circle class="ball" cx="52" cy="106" r="5"/>
+  <circle class="ball" cx="28" cy="120" r="5"/>
+  <text class="label" x="40" y="206">start</text>
+  <text class="label" x="290" y="206" text-anchor="end">overkant</text>
+  <text class="label" x="165" y="222" text-anchor="middle">25 x 15 m (of 15 x 10 m)</text>
+  <text class="label" x="58" y="181">terug</text>
+</svg>

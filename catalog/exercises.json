@@ -1,0 +1,1065 @@
+{
+  "version": "1.0 (2026-12-15)",
+  "exercises": [
+    {
+      "id": "dribbeltikspel",
+      "name": "Dribbeltikspel",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/1485958",
+      "ageCategory": "O6 & O7",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 6
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 8
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Iedereen dribbelt met een eigen bal in het vak, ook de tikker.",
+        "De tikker probeert met de bal aan de voet anderen aan te tikken.",
+        "Na elke korte ronde is een ander kind tikker."
+      ],
+      "sketch": "sketches/dribbeltikspel.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "schiet-tikkertje",
+      "name": "Schiet tikkertje",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/1485922",
+      "ageCategory": "O6 & O7",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 5
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 7
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 20
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Iedereen schiet tegelijk zijn bal het veld in en dribbelt hem terug.",
+        "Eén tikker zonder bal probeert hen onderweg te tikken.",
+        "Wie verder schiet en veilig terugkomt, krijgt meer punten."
+      ],
+      "sketch": "sketches/schiet-tikkertje.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "herten-en-wolf",
+      "name": "Herten en wolf",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/1478981",
+      "ageCategory": "O6 & O7",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 5
+        },
+        {
+          "kind": "miniGoal",
+          "count": 2
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 17
+        }
+      ],
+      "fieldSizes": null,
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "De kinderen dribbelen naar een schietvak en schieten van daaruit op één van beide doeltjes.",
+        "Eén kind staat voor de doeltjes en probeert de schoten te stoppen.",
+        "Terug naar de start gaat dribbelend langs de buitenkant."
+      ],
+      "sketch": "sketches/herten-en-wolf.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "poortschietspel-variabele-afstand",
+      "name": "Poortschietspel met variabele afstand",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/34081",
+      "ageCategory": "O6 & O7",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "bib",
+          "count": 9
+        },
+        {
+          "kind": "cone",
+          "count": 38
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 10
+        },
+        {
+          "length": 20,
+          "width": 12
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Twee kinderen spelen de bal naar elkaar door een poortje in het midden.",
+        "Na drie keer raak gaan ze een lijn verder uit elkaar staan.",
+        "Twee keer achter elkaar mis betekent een lijn terug."
+      ],
+      "sketch": "sketches/poortschietspel-variabele-afstand.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "krokodillenspel",
+      "name": "Krokodillenspel",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/1480049",
+      "ageCategory": "O6 & O7",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 5
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 12
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 16,
+          "width": 16
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "De kinderen dribbelen en raken de bal met het lichaamsdeel dat jij roept.",
+        "Daarna dribbelen ze snel over de strook in het midden naar de overkant.",
+        "Het kind in die strook probeert hen te tikken."
+      ],
+      "sketch": "sketches/krokodillenspel.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "oversteekspel-1-verdediger",
+      "name": "Oversteekspel met pionnen (1 verdediger)",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/35687",
+      "ageCategory": "O6 & O7",
+      "playersMin": 5,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "pole",
+          "count": 6,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 10
+        },
+        {
+          "kind": "cone",
+          "count": 8
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 10
+        },
+        {
+          "length": 25,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Start zo veel mogelijk tegelijk, hoogstens zes kinderen: ze dribbelen door een van de poortjes naar de overkant.",
+        "Eén verdediger jaagt op de ballen en krijgt een punt voor elke bal die hij wint.",
+        "Wie de overkant haalt, dribbelt via de zijkant terug."
+      ],
+      "sketch": "sketches/oversteekspel-1-verdediger.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "poortschietspel-vaste-afstand",
+      "name": "Poortschietspel vaste afstand",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/34059",
+      "ageCategory": "O6 & O7",
+      "playersMin": 6,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "bib",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 18
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 10
+        },
+        {
+          "length": 20,
+          "width": 12
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Tweetallen spelen de bal over de grond naar elkaar door een poortje.",
+        "De ontvanger neemt de bal eerst aan en speelt hem dan terug.",
+        "Gaat het goed, dan maak je het poortje smaller."
+      ],
+      "sketch": "sketches/poortschietspel-vaste-afstand.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "lijnvoetbal-3-tegen-3",
+      "name": "3 tegen 3 partijspel lijnvoetbal",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/1485938",
+      "ageCategory": "O6 & O7",
+      "playersMin": 6,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 16
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 30,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 600,
+      "explanation": [
+        "Twee teams spelen tegen elkaar zonder doeltjes.",
+        "Een team scoort als een speler dribbelend het eindvak van de tegenstander in gaat en de bal daar stilzet.",
+        "Gaat de bal uit, dan dribbel je hem weer in."
+      ],
+      "sketch": "sketches/lijnvoetbal-3-tegen-3.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "3-tegen-3-twee-kleine-doeltjes",
+      "name": "3 tegen 3 met 2 kleine doeltjes",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/35303",
+      "ageCategory": "O6 & O7",
+      "playersMin": 6,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "pole",
+          "count": 4,
+          "markerOnly": true
+        },
+        {
+          "kind": "miniGoal",
+          "count": 2
+        },
+        {
+          "kind": "bib",
+          "count": 6
+        },
+        {
+          "kind": "cone",
+          "count": 4
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 30,
+          "width": 20
+        },
+        {
+          "length": 40,
+          "width": 20
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Twee teams van drie spelen een partijtje op twee kleine doeltjes.",
+        "Gaat de bal uit, dan dribbelt een kind hem weer het veld in."
+      ],
+      "sketch": "sketches/3-tegen-3-twee-kleine-doeltjes.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "hinkel-estafette-met-bal",
+      "name": "Hinkel estafette met bal",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/47393",
+      "ageCategory": "O6 & O7",
+      "playersMin": 6,
+      "playersMax": 12,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 3
+        },
+        {
+          "kind": "bib",
+          "count": 9
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 10,
+          "width": 10
+        }
+      ],
+      "sourceDurationSeconds": 300,
+      "explanation": [
+        "Verdeel de kinderen in tweetallen of drietallen.",
+        "Om de beurt hinkelt er een met de bal onder de voet naar de markering.",
+        "Daar speelt hij de bal terug naar de volgende."
+      ],
+      "sketch": "sketches/hinkel-estafette-met-bal.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "piraten",
+      "name": "Piraten",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/47439",
+      "ageCategory": "O6 & O7",
+      "playersMin": 6,
+      "playersMax": 12,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 8
+        },
+        {
+          "kind": "pole",
+          "count": 4,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 4
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 15,
+          "width": 10
+        }
+      ],
+      "sourceDurationSeconds": 300,
+      "explanation": [
+        "Iedereen dribbelt met een eigen bal in het vak.",
+        "Je probeert de bal van een ander het vak uit te schieten en past op je eigen bal.",
+        "Is jouw bal eruit, haal hem dan op en dribbel weer naar binnen."
+      ],
+      "sketch": "sketches/piraten.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "6-tegen-2-oversteekspel",
+      "name": "6 tegen 2 oversteekspel",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/38655",
+      "ageCategory": "O6 & O7",
+      "playersMin": 8,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 6
+        },
+        {
+          "kind": "pole",
+          "count": 10,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 3
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 10
+        },
+        {
+          "length": 20,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Zes kinderen met een bal proberen dribbelend de overkant te halen.",
+        "Twee verdedigers proberen een bal te veroveren.",
+        "Heeft een verdediger een paar keer gescoord, dan komt er een nieuwe."
+      ],
+      "sketch": "sketches/6-tegen-2-oversteekspel.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "oversteekspel-2-verdedigers",
+      "name": "Oversteekspel - 2 verdedigers",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/474972",
+      "ageCategory": "O6 & O10",
+      "playersMin": 8,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 5
+        },
+        {
+          "kind": "pole",
+          "count": 9,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 7
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 15
+        },
+        {
+          "length": 25,
+          "width": 18
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Zes kinderen met een bal dribbelen langs twee verdedigers naar de overkant.",
+        "Wie over de lijn komt, dribbelt via de zijkant terug.",
+        "De verdedigers proberen een bal te veroveren."
+      ],
+      "sketch": "sketches/oversteekspel-2-verdedigers.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "5-tegen-2-positiespel",
+      "name": "5 tegen 2 positiespel",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/475004",
+      "ageCategory": "O6 & O10",
+      "playersMin": 7,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "pole",
+          "count": 4,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 9
+        },
+        {
+          "kind": "cone",
+          "count": 10
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 25,
+          "width": 12
+        },
+        {
+          "length": 30,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Vijf kinderen spelen de bal rond, twee proberen hem af te pakken.",
+        "Tien keer rondspelen levert een punt op.",
+        "Na een paar punten voor de verdedigers komen er twee nieuwe."
+      ],
+      "sketch": "sketches/5-tegen-2-positiespel.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "4-tegen-3-lijnvoetbal",
+      "name": "4 tegen 3 lijnvoetbal",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/474998",
+      "ageCategory": "O6 & O10",
+      "playersMin": 7,
+      "playersMax": 10,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "pole",
+          "count": 8,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 10
+        },
+        {
+          "kind": "cone",
+          "count": 16
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 30
+        },
+        {
+          "length": 20,
+          "width": 40
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Een team van vier speelt tegen een team van drie.",
+        "Scoren doe je door met de bal aan de voet het eindvak van de tegenstander in te gaan en hem daar stil te zetten.",
+        "Na een tijdje wisselen de teams van rol."
+      ],
+      "sketch": "sketches/4-tegen-3-lijnvoetbal.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "2-tegen-2-lijnvoetbal",
+      "name": "2 tegen 2 lijnvoetbal",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/474985",
+      "ageCategory": "O6 & O10",
+      "playersMin": 4,
+      "playersMax": 8,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 4
+        },
+        {
+          "kind": "pole",
+          "count": 8,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 8
+        },
+        {
+          "kind": "cone",
+          "count": 14
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 15
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Twee tegen twee spelen, de anderen wachten bij de eigen lijn.",
+        "Scoren doe je door met de bal aan de voet het vak van de tegenstander in te gaan en hem daar stil te zetten.",
+        "Gaat de bal drie keer uit, dan wisselen de spelers."
+      ],
+      "sketch": "sketches/2-tegen-2-lijnvoetbal.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    },
+    {
+      "id": "3-tegen-3-lijnvoetbal-20x30",
+      "name": "3 tegen 3 lijnvoetbal",
+      "kind": "exercise",
+      "sourceUrl": "https://rinus.knvb.nl/exercise/id/475008",
+      "ageCategory": "O6 & O10",
+      "playersMin": 6,
+      "playersMax": 6,
+      "equipment": [
+        {
+          "kind": "ball",
+          "count": 3
+        },
+        {
+          "kind": "pole",
+          "count": 8,
+          "markerOnly": true
+        },
+        {
+          "kind": "bib",
+          "count": 7
+        },
+        {
+          "kind": "cone",
+          "count": 6
+        }
+      ],
+      "fieldSizes": [
+        {
+          "length": 20,
+          "width": 30
+        }
+      ],
+      "sourceDurationSeconds": 900,
+      "explanation": [
+        "Twee teams van drie spelen tegen elkaar.",
+        "Scoren doe je door met de bal aan de voet het eindvak van de tegenstander in te gaan en hem daar stil te zetten.",
+        "Gaat de bal uit, dan dribbel je hem weer in."
+      ],
+      "sketch": "sketches/3-tegen-3-lijnvoetbal-20x30.svg",
+      "sourceOpenedOn": "2026-12-15",
+      "checked": {
+        "by": "analist",
+        "on": "2026-12-15",
+        "b15_2": true,
+        "b15_4": true
+      },
+      "reviewed": {
+        "by": "tester",
+        "on": "2026-12-15"
+      },
+      "active": true,
+      "approved": {
+        "by": "opdrachtgever",
+        "on": "2026-12-15"
+      }
+    }
+  ],
+  "match": {
+    "id": "voetbal-partijspel",
+    "name": "Voetbal partijspel",
+    "kind": "match",
+    "sourceUrl": "https://rinus.knvb.nl/exercise/id/1485078",
+    "ageCategory": "O6 & O7",
+    "playersMin": 4,
+    "playersMax": 8,
+    "equipment": [
+      {
+        "kind": "ball",
+        "count": 4
+      },
+      {
+        "kind": "miniGoal",
+        "count": 2
+      },
+      {
+        "kind": "bib",
+        "count": 6
+      },
+      {
+        "kind": "cone",
+        "count": 10
+      }
+    ],
+    "sourceDurationSeconds": 600,
+    "explanation": [
+      "Twee teams spelen een partijtje op twee kleine doeltjes.",
+      "Gaat de bal uit, dan dribbel of pass je hem weer in."
+    ],
+    "sketch": "sketches/voetbal-partijspel.svg",
+    "sourceOpenedOn": "2026-12-15",
+    "checked": {
+      "by": "analist",
+      "on": "2026-12-15",
+      "b15_2": true,
+      "b15_4": true
+    },
+    "reviewed": {
+      "by": "tester",
+      "on": "2026-12-15"
+    },
+    "active": true,
+    "setups": [
+      {
+        "childCount": 4,
+        "teamA": 2,
+        "teamB": 2,
+        "field": {
+          "length": 20,
+          "width": 10
+        },
+        "swapTip": false
+      },
+      {
+        "childCount": 5,
+        "teamA": 3,
+        "teamB": 2,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": true
+      },
+      {
+        "childCount": 6,
+        "teamA": 3,
+        "teamB": 3,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": false
+      },
+      {
+        "childCount": 7,
+        "teamA": 4,
+        "teamB": 3,
+        "field": {
+          "length": 30,
+          "width": 15
+        },
+        "swapTip": true
+      },
+      {
+        "childCount": 8,
+        "teamA": 4,
+        "teamB": 4,
+        "field": {
+          "length": 40,
+          "width": 20
+        },
+        "swapTip": false
+      }
+    ],
+    "approved": {
+      "by": "opdrachtgever",
+      "on": "2026-12-15"
+    }
+  }
+}
