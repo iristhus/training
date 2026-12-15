@@ -372,3 +372,20 @@ for (const viewport of [S24_VISIBLE, { width: 360, height: 780 }]) {
     expect(await next.boundingBox()).toEqual(before);
   });
 }
+
+// The layout tests above measure text in system-ui. On the S24 that is Roboto; in CI (Linux) the workflow
+// makes Roboto the system font. This guard fails if Chrome would measure with another font there.
+test('CI guard: on Linux, Chrome renders system-ui as Roboto (the S24 font)', async ({ page }) => {
+  test.skip(process.platform !== 'linux', 'only the CI runner; macOS uses its own system font');
+  await page.goto(appUrl('production'));
+  const widths = await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const w = (f: string) => {
+      ctx.font = `16px ${f}`;
+      return ctx.measureText('Gaat de bal uit, dan dribbel of pass je hem weer in.').width;
+    };
+    return { system: w('system-ui'), roboto: w('Roboto'), fallback: w('monospace') };
+  });
+  expect(widths.roboto).not.toBeCloseTo(widths.fallback, 0); // Roboto is really installed
+  expect(widths.system).toBeCloseTo(widths.roboto, 0);
+});

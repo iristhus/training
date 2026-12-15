@@ -35,6 +35,24 @@ jobs:
       - run: npm run check:catalog -- --mode=production
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      # The layout tests (B43, B157: no scrolling on 360 x 655) depend on the width of the body text, which is
+      # system-ui. On the S24 that is Roboto; on this runner it would be DejaVu Sans, which is wider and made
+      # S10 scroll in a case that fits on the phone (run 49604022628). So measure with the phone's font.
+      - name: Roboto as the system font, as on the S24
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-roboto
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias binding="strong"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+            <alias binding="strong"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f
+          fc-match sans-serif
+          fc-match sans-serif | grep -q Roboto
       # Builds the fixture catalogs itself and uses dist/ (playwright.config.ts); vite preview with CSP.
       - run: npm run test:e2e
       - run: mkdir -p dist/spike && cp spike/index.html spike/spike.js spike/spike.css spike/payload.json dist/spike/
