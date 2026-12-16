@@ -150,10 +150,14 @@ export const T = {
   alreadyIn: (block: string) => `al in ${block.toLowerCase()}`,
   fitsBadge: 'past',
   choose: 'Kies',
-  replaceHint: 'Tik op een naam voor de schets en de uitleg.',
+  // W-07 (FR-25, B184): the details of an exercise open with the round button; the name is no button.
+  detailsShow: (name: string) => `Uitleg van ${name} tonen`,
+  detailsHide: (name: string) => `Uitleg van ${name} verbergen`,
+  detailsSetup: 'Indeling:',
+  detailsPlayers: 'Kinderen:',
+  playersRange: (min: number, max: number) => `${min}–${max}`,
   noneInTab: 'Geen oefeningen in deze lijst.',
   sourceKnvb: 'Bron: KNVB Rinus',
-  equipmentLabel: 'Materiaal',
 
   // S3-M no proposal (K30)
   noProposalTitle: 'Geen training mogelijk',
@@ -181,7 +185,7 @@ export const T = {
     },
     {
       title: 'Aanpassen en waarschuwingen',
-      text: 'Wijzig de duur per minuut, kies een andere oefening met Vervang, of laat met Nieuwe training andere oefeningen kiezen. Een waarschuwing betekent: de partij is korter dan 15 minuten, een oefening past niet bij het aantal kinderen, of een veld past niet in je ruimte. Het is een melding, geen verbod.',
+      text: 'Wijzig de duur per minuut, kies een andere oefening met Vervang, of laat met Nieuwe training andere oefeningen kiezen. Tik op het rondje met de pijl rechtsboven in een blok voor de schets en de uitleg; bij Vervang werkt dat net zo. Een waarschuwing betekent: de partij is korter dan 15 minuten, een oefening past niet bij het aantal kinderen, of een veld past niet in je ruimte. Het is een melding, geen verbod.',
     },
     {
       title: 'Op het veld',

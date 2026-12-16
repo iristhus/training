@@ -5,15 +5,17 @@ import { useRoute, useRouter } from 'vue-router';
 import type { BlockKey, BundledExercise } from '../../core/model/types';
 import { blockIndex, blockKey, isBlockKey } from '../../core/model/types';
 import { exerciseWarnings } from '../../core/check/check';
-import SketchSvg from '../components/SketchSvg.vue';
+import ExerciseDetails from '../components/ExerciseDetails.vue';
+import ExpandButton from '../components/ExpandButton.vue';
 import AppIcon from '../components/AppIcon.vue';
 import { app, catalog, firstTap, updateTraining } from '../state';
-import { equipmentLine, field, findingAtSegment, segmentLabel, T } from '../texts.nl';
+import { field, findingAtSegment, segmentLabel, T } from '../texts.nl';
 
 const route = useRoute();
 const router = useRouter();
 const block = computed(() => route.params.block as BlockKey);
 const tab = ref<'fits' | 'warn'>('fits');
+/** W-07 (FR-25): at most one card open, also across the tabs; screen state only. */
 const open = ref<string | null>(null);
 
 onMounted(() => {
@@ -83,14 +85,8 @@ function choose(e: BundledExercise) {
       <p v-if="shown.length === 0" class="hint">{{ T.noneInTab }}</p>
       <div v-for="c in shown" :key="c.e.id" class="cand" :data-exercise="c.e.id">
         <div class="cand-main">
-          <button
-            type="button"
-            class="cand-name"
-            :aria-expanded="open === c.e.id"
-            @click="open = open === c.e.id ? null : c.e.id"
-          >
-            {{ c.e.name }}
-          </button>
+          <!-- B184: the name is no button any more -->
+          <span class="cand-name">{{ c.e.name }}</span>
           <span class="hint cand-meta"
             >{{ T.childrenRange(c.e.playersMin, c.e.playersMax) }}{{ sizeText(c.e)
             }}<template v-if="otherBlock(c.e)"> · {{ T.alreadyIn(segmentLabel(otherBlock(c.e)!)) }}</template></span
@@ -107,21 +103,16 @@ function choose(e: BundledExercise) {
             ><AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(w) }}</span></span
           >
         </div>
+        <!-- B185: the round button right of the name, "Kies" below it -->
+        <ExpandButton
+          :name="c.e.name"
+          :expanded="open === c.e.id"
+          :controls="`details-${c.e.id}`"
+          @toggle="open = open === c.e.id ? null : c.e.id"
+        />
         <button type="button" class="btn" @click="choose(c.e)">{{ T.choose }}</button>
-        <div v-if="open === c.e.id" class="cand-detail">
-          <SketchSvg :svg="c.e.sketchSvg" class="alone" />
-          <ol class="explanation">
-            <li v-for="(line, i) in c.e.explanation" :key="i">{{ line }}</li>
-          </ol>
-          <p class="small">
-            <b>{{ T.equipmentLabel }}:</b> {{ equipmentLine(c.e.equipment) }}
-          </p>
-          <a class="src" :href="c.e.sourceUrl" target="_blank" rel="noopener noreferrer"
-            >{{ T.sourceKnvb }}<AppIcon name="ext" :size="16"
-          /></a>
-        </div>
+        <ExerciseDetails v-if="open === c.e.id" :id="`details-${c.e.id}`" :exercise="c.e" />
       </div>
-      <p class="hint">{{ T.replaceHint }}</p>
     </main>
   </div>
 </template>

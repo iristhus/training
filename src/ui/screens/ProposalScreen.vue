@@ -11,6 +11,8 @@ import ChildCountPicker from '../components/ChildCountPicker.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import { useDialogHistory } from '../dialogHistory';
 import DurationStepper from '../components/DurationStepper.vue';
+import ExerciseDetails from '../components/ExerciseDetails.vue';
+import ExpandButton from '../components/ExpandButton.vue';
 import StorageNotice from '../components/StorageNotice.vue';
 import TimeBar from '../components/TimeBar.vue';
 import AppIcon from '../components/AppIcon.vue';
@@ -43,6 +45,10 @@ import {
 
 const router = useRouter();
 const confirming = ref(false);
+/** W-07 (FR-25): at most one card open; screen state only, never stored, closed on every change below. */
+const open = ref<SegmentKey | null>(null);
+const toggle = (k: SegmentKey) => (open.value = open.value === k ? null : k);
+const detailsId = (k: SegmentKey) => `details-${k}`;
 /** B153 point 1: the scroll hint shows while the end of the proposal is not in view. */
 const endEl = ref<HTMLElement | null>(null);
 const atEnd = ref(true);
@@ -88,6 +94,7 @@ function setDuration(k: SegmentKey, seconds: number) {
 }
 function changeBlocks(delta: 1 | -1) {
   firstTap();
+  open.value = null;
   changeBlockCount(delta);
 }
 // B176: Android's back button closes "Nieuwe training maken?" as "Nee".
@@ -102,6 +109,7 @@ function keep() {
 function renew() {
   confirming.value = false;
   if (!t.value) return;
+  open.value = null;
   if (propose(t.value.childCount, t.value))
     dialog.close(); // stays on this screen
   else router.push('/geen-training');
@@ -166,6 +174,13 @@ function renew() {
           <template v-if="block(k)">
             <div class="seg-head">
               <i class="nr" aria-hidden="true">{{ i + 1 }}</i><b class="seg-title">{{ segmentLabel(k) }}</b>
+              <ExpandButton
+                v-if="exerciseById(block(k)!.exerciseId)"
+                :name="exerciseById(block(k)!.exerciseId)!.name"
+                :expanded="open === k"
+                :controls="detailsId(k)"
+                @toggle="toggle(k)"
+              />
             </div>
             <div class="seg-name">
               {{ exerciseById(block(k)!.exerciseId)?.name ?? T.notInCatalogName }}{{ fieldText(block(k)!.exerciseId) }}
@@ -187,12 +202,24 @@ function renew() {
             <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">
               <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
             </div>
+            <ExerciseDetails
+              v-if="open === k && exerciseById(block(k)!.exerciseId)"
+              :id="detailsId(k)"
+              :exercise="exerciseById(block(k)!.exerciseId)!"
+              players
+            />
           </template>
 
           <!-- The match (FR-08): always the last block (B161), adjustable per minute, not replaceable -->
           <template v-else>
             <div class="seg-head">
               <i class="nr km" aria-hidden="true">P</i><b class="seg-title">{{ segmentLabel(k) }}</b>
+              <ExpandButton
+                :name="catalog.match.name"
+                :expanded="open === k"
+                :controls="detailsId(k)"
+                @toggle="toggle(k)"
+              />
             </div>
             <div class="seg-name">{{ T.matchLine(catalog.match.name, setup.teamA, setup.teamB, setup.field) }}</div>
             <div class="seg-controls">
@@ -206,6 +233,7 @@ function renew() {
             <div v-for="(f, j) in segWarnings(k)" :key="'w' + j" class="warn warn-s">
               <AppIcon name="warn" :size="16" /><span>{{ findingAtSegment(f) }}</span>
             </div>
+            <ExerciseDetails v-if="open === k" :id="detailsId(k)" :match="catalog.match" :child-count="t.childCount" />
           </template>
         </li>
       </ol>

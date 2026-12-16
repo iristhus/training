@@ -772,36 +772,97 @@ a.src {
 .cand {
   background: var(--c-surface);
   border-radius: var(--r-m);
-  padding: 8px 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  padding: 10px 10px 8px; /* W-07: 10 px on top keeps the round button's tap area inside the card */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 8px;
+  align-items: start;
 }
 .cand-main {
-  flex: 1;
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: flex;
   flex-direction: column;
   gap: 2px;
   align-items: flex-start;
 }
+.cand > .tgT {
+  grid-column: 2;
+  grid-row: 1;
+  margin: -10px -8px 0 0;
+  justify-self: end;
+}
+.cand > .btn {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end; /* "Kies" */
+}
+.cand > .det {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+/* B184: the name is plain text */
 .cand-name {
-  font: inherit;
   font-weight: var(--fw-bold);
-  background: none;
-  border: 0;
-  padding: 0;
-  min-height: var(--tap-prep);
-  text-align: left;
   color: var(--c-text);
-  text-decoration: underline dotted;
+  min-height: 24px;
+}
+
+/* ---------- W-07 (FR-25, stijl §11): round button and details ---------- */
+.tgT {
+  flex: none;
+  width: var(--tap-prep);
+  height: var(--tap-prep);
+  padding: 0;
+  margin: -10px -8px -10px auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-m);
+  color: var(--c-primary);
   cursor: pointer;
 }
-.cand-detail {
-  flex-basis: 100%;
+.tgT .ic {
+  transition: transform 0.15s;
+}
+.tgT[aria-expanded='true'] {
+  --ic-fill: var(--c-primary);
+  --ic-ink: var(--c-on-primary);
+}
+.tgT[aria-expanded='true'] .ic {
+  transform: rotate(180deg);
+}
+.tgT:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgT .ic {
+    transition: none;
+  }
+}
+/* The symbol #i-expand reads the two helper variables (CSP: no style attributes in the sprite). */
+.ic-ring {
+  fill: var(--ic-fill, none);
+}
+.ic-chev {
+  stroke: var(--ic-ink, currentColor);
+}
+.seg-row .seg-head {
+  margin: 2px 0 6px; /* S3: the tap area stays inside the card and above the name (+8 px per card) */
+}
+.det {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.det.full {
+  border-top: 1px solid var(--c-rule);
+  padding-top: 8px;
+  margin-top: 2px;
 }
 .explanation {
   font-size: var(--fs-list);

@@ -21,7 +21,8 @@ export type IconName =
   | 'stop'
   | 'here'
   | 'retry'
-  | 'help';
+  | 'help'
+  | 'expand';
 withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 });
 </script>
 

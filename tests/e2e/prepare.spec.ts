@@ -108,12 +108,12 @@ test('AC-18, AC-29: replace a block from "Met waarschuwing" → W5; back to "Pas
   await expect(summary(page)).toHaveCount(0); // W-03: nothing shown without deviations (AC-19)
 });
 
-test('replace panel: sketch and explanation on tap; source link safe (FR-21)', async ({ page }) => {
+test('replace panel: sketch and explanation via the round button; source link safe (FR-21)', async ({ page }) => {
   await page.goto(appUrl());
   await chooseAndPropose(page, 6);
   await row(page, 'block1').getByRole('link', { name: 'Vervang' }).click();
   const card = page.locator('.cand').first();
-  await card.locator('.cand-name').click();
+  await card.locator('.tgT').click(); // W-07 (B184): the round button, not the name
   await expect(card.locator('.sketch svg')).toBeVisible();
   await expect(card.locator('.explanation li')).toHaveCount(2);
   const link = card.getByRole('link', { name: 'Bron: KNVB Rinus' });
@@ -428,7 +428,7 @@ for (const theme of ['light', 'dark'] as const) {
     await check('dialog Nieuwe training');
     await page.getByRole('button', { name: 'Nee, houd mijn training' }).click();
     await row(page, 'block2').getByRole('link', { name: 'Vervang' }).click();
-    await page.locator('.cand-name').first().click();
+    await page.locator('.cand .tgT').first().click();
     await check('S3-T2 with details');
     await page.goto(appUrl() + '#/');
     await check('S2b');
