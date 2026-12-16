@@ -250,6 +250,13 @@ for (const theme of ['light', 'dark'] as const) {
 // ---------- compact for a low visible height (B156, B157; stijl-kalklijn.md §8) ----------
 /** Chrome on the S24 leaves 360 x 655 (status bar, address bar, navigation bar). */
 const S24_VISIBLE = { width: 360, height: 655 };
+/**
+ * The app opened via the home-screen icon (W-08, standalone, no address bar): about 360 x 711
+ * (stijl-kalklijn.md §12.5, ontwerp §9.0e; measured 711 on the emulator at S24 size). Still compact.
+ */
+const S24_STANDALONE = { width: 360, height: 711 };
+/** B43 is measured at both (B192 point 5, AC-81). */
+const B43_VIEWPORTS = [S24_VISIBLE, S24_STANDALONE];
 
 /** Worst case of the device: sound blocked, no vibration, no wake lock (two status lines). */
 async function worstDevice(page: Page) {
@@ -287,60 +294,65 @@ test('B157: the compact sizes apply below 780 px visible height only (timer 108 
   expect(await page.evaluate(() => matchMedia('(height < 780px)').matches)).toBe(true);
   await expect(page.getByTestId('remaining')).toHaveCSS('font-size', '108px');
   await expect(page.locator('.next-hint')).toBeHidden(); // §8.2: the only text that goes in compact
+  await page.setViewportSize(S24_STANDALONE); // W-08: via the icon still compact (B192 point 5)
+  expect(await page.evaluate(() => matchMedia('(height < 780px)').matches)).toBe(true);
+  await expect(page.getByTestId('remaining')).toHaveCSS('font-size', '108px');
   await page.setViewportSize({ width: 360, height: 780 });
   expect(await page.evaluate(() => matchMedia('(height < 780px)').matches)).toBe(false);
   await expect(page.getByTestId('remaining')).toHaveCSS('font-size', '124px');
   await expect(page.locator('.next-hint')).toBeVisible();
 });
 
-test('B43, B157 at 360 x 655: S7 and S9 for every exercise at 4 and 8 children, S10 for 4–8, small room and an 11 min block', async ({
-  page,
-}) => {
-  test.setTimeout(240_000);
-  await page.setViewportSize(S24_VISIBLE);
-  const check = async (label: string) => expect(await noScroll(page), label).toBe(true);
-  for (const count of [4, 8]) {
-    for (const id of ids) {
-      const others = longest.filter((x) => x !== id);
-      await seed(page, count, [id, others[0], others[1], others[2]]);
-      await page.getByTestId('start').click();
-      await expect(page.getByTestId('remaining')).toBeVisible();
-      await check(`S7 ${id} at ${count}`);
-      await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
-      await expect(page.locator('.sheet-body .sketch svg')).toBeVisible();
-      await check(`S9 ${id} at ${count}`);
+for (const viewport of B43_VIEWPORTS) {
+  test(`B43, B157 at 360 x ${viewport.height}: S7 and S9 for every exercise at 4 and 8 children, S10 for 4–8, small room and an 11 min block`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize(viewport);
+    const check = async (label: string) => expect(await noScroll(page), label).toBe(true);
+    for (const count of [4, 8]) {
+      for (const id of ids) {
+        const others = longest.filter((x) => x !== id);
+        await seed(page, count, [id, others[0], others[1], others[2]]);
+        await page.getByTestId('start').click();
+        await expect(page.getByTestId('remaining')).toBeVisible();
+        await check(`S7 ${id} at ${count}`);
+        await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
+        await expect(page.locator('.sheet-body .sketch svg')).toBeVisible();
+        await check(`S9 ${id} at ${count}`);
+      }
     }
-  }
-  // §8.3: a small room (W5 + W7) and an 11 min block (since W-05 without W4) on the sheet of the longest name
-  for (const [label, opts] of [
-    ['small room', { room: { length: 10, width: 10 } }],
-    ['small room, 11 min', { room: { length: 10, width: 10 }, block1Seconds: 660 }],
-  ] as const) {
-    await seed(page, 4, longest.slice(0, 4), 'light', opts);
-    await page.getByTestId('start').click();
-    await check(`S7 ${label}`);
-    await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
-    await check(`S9 ${label}`);
-  }
-  for (const [count, room] of [
-    [4, undefined],
-    [5, undefined],
-    [6, undefined],
-    [7, undefined],
-    [8, undefined],
-    [5, { length: 10, width: 10 }],
-    [7, { length: 10, width: 10 }],
-  ] as const) {
-    await seed(page, count, ids.slice(0, 4), 'light', { room });
-    await page.getByTestId('start').click();
-    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Volgende' }).click();
-    await page.getByRole('link', { name: 'Spiekbrief partij' }).click();
-    await expect(page.locator('.sheet-body')).toHaveAttribute('data-sheet', 'match');
-    await check(`S10 at ${count}${room ? ' small room' : ''}`);
-  }
-});
+    // §8.3: a small room (W5 + W7) and an 11 min block (since W-05 without W4) on the sheet of the longest name
+    for (const [label, opts] of [
+      ['small room', { room: { length: 10, width: 10 } }],
+      ['small room, 11 min', { room: { length: 10, width: 10 }, block1Seconds: 660 }],
+    ] as const) {
+      await seed(page, 4, longest.slice(0, 4), 'light', opts);
+      await page.getByTestId('start').click();
+      await check(`S7 ${label}`);
+      await page.getByRole('link', { name: 'Spiekbrief', exact: true }).click();
+      await check(`S9 ${label}`);
+    }
+    for (const [count, room] of [
+      [4, undefined],
+      [5, undefined],
+      [6, undefined],
+      [7, undefined],
+      [8, undefined],
+      [5, { length: 10, width: 10 }],
+      [7, { length: 10, width: 10 }],
+    ] as const) {
+      await seed(page, count, ids.slice(0, 4), 'light', { room });
+      await page.getByTestId('start').click();
+      for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Volgende' }).click();
+      await page.getByRole('link', { name: 'Spiekbrief partij' }).click();
+      await expect(page.locator('.sheet-body')).toHaveAttribute('data-sheet', 'match');
+      await check(`S10 at ${count}${room ? ' small room' : ''}`);
+    }
+  });
+}
 
-for (const viewport of [S24_VISIBLE, { width: 360, height: 780 }]) {
+for (const viewport of [...B43_VIEWPORTS, { width: 360, height: 780 }]) {
   test(`B128 point 6, B154, B157 at 360 x ${viewport.height}: worst case on S7; Volgende stays put, nothing scrolls`, async ({
     page,
   }) => {
@@ -385,19 +397,21 @@ test('CI guard: on Linux, Chrome renders system-ui as Roboto (the S24 font)', as
   expect(widths.system).toBeCloseTo(widths.roboto, 0);
 });
 
-test('B43, B157 at 360 x 655 with 1 block (only the match) and 6 blocks: timer and sheets fit, Volgende at height − 164', async ({
-  page,
-}) => {
-  await page.setViewportSize(S24_VISIBLE);
-  for (const blocks of [[], longest.slice(0, 5)]) {
-    await seed(page, 8, blocks);
-    await page.getByTestId('start').click();
-    await expect(page.getByTestId('remaining')).toBeVisible();
-    await expect(page.locator('.ux-progress-wrap')).toContainText(`Onderdeel 1 van ${blocks.length + 1}`);
-    expect(await noScroll(page), `S7/S8 with ${blocks.length + 1} blocks`).toBe(true);
-    const next = (await page.getByRole('button', { name: 'Volgende' }).boundingBox())!;
-    expect(next.y).toBeCloseTo(655 - 164, 0);
-    await page.getByRole('link', { name: /^Spiekbrief/ }).click();
-    expect(await noScroll(page), `first sheet with ${blocks.length + 1} blocks`).toBe(true);
-  }
-});
+for (const viewport of B43_VIEWPORTS) {
+  test(`B43, B157 at 360 x ${viewport.height} with 1 block (only the match) and 6 blocks: timer and sheets fit, Volgende at height − 164`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const blocks of [[], longest.slice(0, 5)]) {
+      await seed(page, 8, blocks);
+      await page.getByTestId('start').click();
+      await expect(page.getByTestId('remaining')).toBeVisible();
+      await expect(page.locator('.ux-progress-wrap')).toContainText(`Onderdeel 1 van ${blocks.length + 1}`);
+      expect(await noScroll(page), `S7/S8 with ${blocks.length + 1} blocks`).toBe(true);
+      const next = (await page.getByRole('button', { name: 'Volgende' }).boundingBox())!;
+      expect(next.y).toBeCloseTo(viewport.height - 164, 0);
+      await page.getByRole('link', { name: /^Spiekbrief/ }).click();
+      expect(await noScroll(page), `first sheet with ${blocks.length + 1} blocks`).toBe(true);
+    }
+  });
+}
