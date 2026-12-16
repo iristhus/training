@@ -939,3 +939,32 @@ test('AC-58, B163: a running training of schema 2 in the closing is finished: st
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('heading', { name: 'Doorgaan waar je was?' })).toHaveCount(0);
 });
+
+test('B176: Android back on "Training stoppen?" closes the dialog as "Nee, ga door"; the training runs on', async ({
+  page,
+}) => {
+  await setup(page);
+  await startRun(page);
+  await page.getByRole('link', { name: /Instellingen/ }).click();
+  await page.getByRole('button', { name: 'Stop training' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/uitvoeren\/instellingen$/);
+  expect(await page.evaluate((p) => localStorage.getItem(`${p}:active`), PREFIX)).not.toBeNull(); // still running
+});
+
+test('B176: Android back on "Er loopt nog een training" closes the dialog; the start screen stays, no jump to the timer', async ({
+  page,
+  context,
+}) => {
+  await setup(page);
+  const old = await context.newPage();
+  await old.goto(appUrl() + '#/');
+  await startRun(page);
+  await old.getByTestId('start').click();
+  await expect(old.getByRole('dialog')).toContainText('Er loopt nog een training');
+  await old.goBack();
+  await expect(old.getByRole('dialog')).toHaveCount(0);
+  await expect(old).toHaveURL(/#\/$/);
+});

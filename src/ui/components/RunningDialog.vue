@@ -5,6 +5,13 @@ import { computed } from 'vue';
 import { continueRunning, run, stopAndStartAgain } from '../run';
 import { nameOf, timer } from '../runView';
 import { segmentLabel, T, timerText } from '../texts.nl';
+import { useDialogHistory } from '../dialogHistory';
+
+// B176: Android's back button closes the dialog without going to the timer; the start screen stays.
+useDialogHistory(
+  () => run.confirmRunning,
+  () => (run.confirmRunning = false),
+);
 
 const lines = computed(() => {
   const a = run.active;

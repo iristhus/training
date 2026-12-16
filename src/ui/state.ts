@@ -19,6 +19,8 @@ export const store = AppStore.browser();
 export const app = reactive({
   settings: store.loadSettings() as Settings,
   lastTraining: store.loadLastTraining() as LastTraining | null,
+  /** B177: a number chosen on the start screen, not yet used; survives navigation, not stored. */
+  chosenCount: null as ChildCount | null,
   /** B167: the last chosen number of blocks (1–6, incl. the match), for "Maak training"; first time 4. */
   blockCount: store.loadBlockCount(),
   /** Result of the last failed proposal, for S3-M (FR-23 rule 1). Not stored. */

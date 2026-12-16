@@ -2,6 +2,7 @@
 // S7c settings during the training (K11: the same settings as S1; B44, B46, B86). Timer keeps running.
 import { ref } from 'vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import { useDialogHistory } from '../dialogHistory';
 import AppIcon from '../components/AppIcon.vue';
 import { app, saveSettings } from '../state';
 import { countToday, stopTraining } from '../run';
@@ -9,6 +10,15 @@ import { timer } from '../runView';
 import { T, timerText, X } from '../texts.nl';
 
 const confirming = ref(false);
+// B176: Android's back button closes "Training stoppen?" as "Nee, ga door".
+const dialog = useDialogHistory(
+  () => confirming.value,
+  () => (confirming.value = false),
+);
+function keepGoing() {
+  confirming.value = false;
+  dialog.close();
+}
 function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof app.settings)[K]) {
   app.settings[key] = value;
   saveSettings();
@@ -114,7 +124,7 @@ function set<K extends 'theme' | 'sound' | 'vibration'>(key: K, value: (typeof a
       execution
       yes-icon="stop"
       @yes="stopTraining"
-      @no="confirming = false"
+      @no="keepGoing"
     />
   </div>
 </template>

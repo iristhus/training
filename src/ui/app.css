@@ -902,3 +902,48 @@ a.src {
 .blocks-row .stepper-value {
   min-width: 40px;
 }
+
+/* S13 "Zo werkt de app" (W-06, K44, ontwerp v7): topics as cards with the accent stripe, rows of 48 px */
+.acc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acc details {
+  background: var(--c-surface);
+  border-left: var(--bw-accent) solid var(--c-primary);
+  border-radius: var(--r-s);
+}
+.acc summary {
+  list-style: none;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  cursor: pointer;
+}
+.acc summary::-webkit-details-marker {
+  display: none;
+}
+.acc summary span {
+  font-family: var(--f-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  font-size: 18px;
+  line-height: 1.1;
+}
+.acc details[open] summary .ic {
+  transform: rotate(180deg);
+}
+.acc details p {
+  padding: 0 12px 12px;
+  font-size: var(--fs-list);
+  line-height: var(--lh-body);
+}
+.acc summary:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}

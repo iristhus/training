@@ -7,6 +7,7 @@ import { matchSetup } from '../../core/check/check';
 import { totalSeconds } from '../../core/model/rules';
 import ChildCountPicker from '../components/ChildCountPicker.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import { useDialogHistory } from '../dialogHistory';
 import StorageNotice from '../components/StorageNotice.vue';
 import AppIcon from '../components/AppIcon.vue';
 import { app, catalog, exerciseById, firstTap, propose } from '../state';
@@ -20,8 +21,21 @@ const router = useRouter();
 onMounted(() => {
   if (app.lastTraining) markStartVisible(); // B87 part 1
 });
-const chosen = ref<ChildCount | null>(null);
+/** B177: the chosen, not yet used number lives in the app state, so the help (S13) or the gear keeps it. */
+const chosen = computed({
+  get: () => app.chosenCount,
+  set: (n: ChildCount | null) => (app.chosenCount = n),
+});
 const confirming = ref(false);
+// B176: Android's back button closes S2c as "Nee" instead of leaving the start screen or the app.
+const dialog = useDialogHistory(
+  () => confirming.value,
+  () => (confirming.value = false),
+);
+function keep() {
+  confirming.value = false;
+  dialog.close();
+}
 
 const last = computed(() => app.lastTraining);
 /** B83, FR-22: on the day, the check and the match setup follow the number for today. */
@@ -58,7 +72,9 @@ function onMake() {
 function make() {
   confirming.value = false;
   if (chosen.value === null) return;
-  router.push(propose(chosen.value) ? '/training' : '/geen-training');
+  const n = chosen.value;
+  chosen.value = null; // B177: now it has been used
+  router.push(propose(n) ? '/training' : '/geen-training');
 }
 </script>
 
@@ -66,6 +82,8 @@ function make() {
   <div class="screen-frame">
     <header class="ph-head">
       <h1>{{ T.appTitle }}</h1>
+      <!-- W-06 (K44): the ?-button between the title and the gear; the only way to S13 (B176) -->
+      <RouterLink class="ib" to="/uitleg" :aria-label="T.helpButton"><AppIcon name="help" :size="26" /></RouterLink>
       <RouterLink class="ib" to="/instellingen" :aria-label="T.settings"><AppIcon name="gear" :size="26" /></RouterLink>
     </header>
     <main class="ph-body">
@@ -124,7 +142,7 @@ function make() {
       :yes="T.confirmYes"
       :no="T.confirmNo"
       @yes="make"
-      @no="confirming = false"
+      @no="keep"
     />
   </div>
 </template>

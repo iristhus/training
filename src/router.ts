@@ -1,8 +1,10 @@
 // Routing in the fragment (#/screen), so GitHub Pages never has to serve unknown paths
 // (architectuur §2.1). No secret and no entered value in the URL (B66, AC-43).
 import { createRouter, createWebHashHistory } from 'vue-router';
+import { installDialogHistory } from './ui/dialogHistory';
 import HomeScreen from './ui/screens/HomeScreen.vue';
 import SettingsScreen from './ui/screens/SettingsScreen.vue';
+import HelpScreen from './ui/screens/HelpScreen.vue';
 import ProposalScreen from './ui/screens/ProposalScreen.vue';
 import ReplaceScreen from './ui/screens/ReplaceScreen.vue';
 import NoProposalScreen from './ui/screens/NoProposalScreen.vue';
@@ -18,6 +20,8 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeScreen },
     { path: '/instellingen', name: 'settings', component: SettingsScreen },
+    // S13 (W-06, B176, A15): its own route, so Android's back button returns to the start screen by itself.
+    { path: '/uitleg', name: 'help', component: HelpScreen },
     { path: '/training', name: 'proposal', component: ProposalScreen },
     { path: '/training/vervang/:block(block[1-5])', name: 'replace', component: ReplaceScreen },
     { path: '/geen-training', name: 'no-proposal', component: NoProposalScreen },
@@ -38,5 +42,7 @@ export const router = createRouter({
     // #/geen-voorstel, #/voorstel/vervang/…), for example from a bookmark (B169).
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  // B176: opening or closing a dialog (only the query `dialoog` changes) keeps the scroll position.
+  scrollBehavior: (to, from, saved) => (to.path === from.path ? false : (saved ?? { top: 0 })),
 });
+installDialogHistory(router);

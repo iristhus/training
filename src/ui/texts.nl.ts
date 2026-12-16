@@ -166,6 +166,41 @@ export const T = {
   backHome: 'Terug naar startscherm',
   nothingReplaced: 'Je laatst gemaakte training blijft ongewijzigd staan; er is niets vervangen.',
 
+  // S13 "Zo werkt de app" (W-06, B176; teksten-bouwfase.md §4, word for word, AC-62).
+  helpButton: 'Uitleg',
+  helpTitle: 'Zo werkt de app',
+  helpScrollHint: 'verder: meer onderwerpen',
+  helpTopics: [
+    {
+      title: 'Wat doet de app?',
+      text: 'De app stelt een training samen met oefeningen van de KNVB en sluit altijd af met een partij. Op het veld helpen een timer en een spiekbrief.',
+    },
+    {
+      title: 'Een training maken',
+      text: 'Kies op het startscherm hoeveel kinderen er zijn (4 tot en met 8) en tik op Maak training. De eerste keer krijg je 3 oefeningen van 10 minuten en als laatste blok de partij van 15 minuten. In de training kies je met Blokken 1 tot 6 blokken; de partij blijft altijd de laatste. De app onthoudt dat aantal voor je volgende training. Je training blijft op het startscherm staan tot je een nieuwe maakt.',
+    },
+    {
+      title: 'Aanpassen en waarschuwingen',
+      text: 'Wijzig de duur per minuut, kies een andere oefening met Vervang, of laat met Nieuwe training andere oefeningen kiezen. Een waarschuwing betekent: de partij is korter dan 15 minuten, een oefening past niet bij het aantal kinderen, of een veld past niet in je ruimte. Het is een melding, geen verbod.',
+    },
+    {
+      title: 'Op het veld',
+      text: 'Tik op Start. De timer telt af en gaat aan het eind van een blok vanzelf door. Met Pauze zet je hem stil, met Volgende ga je eerder door. Vergist? Tik dan meteen op Ongedaan maken. Tik op DAARNA om de spiekbrief van het volgende blok te zien. Komen er meer of minder kinderen, tik dan op het startscherm op Aantal, of tijdens de training op het tandwiel en bij Kinderen vandaag op Wijzig; dat geldt alleen voor vandaag. Het scherm blijft aan zolang de timer loopt.',
+    },
+    {
+      title: 'Instellingen',
+      text: 'Via het tandwiel op het startscherm stel je je ruimte in, het thema (licht of donker) en geluid en trillen. Het signaal komt alleen als de app in beeld is en het scherm aan staat.',
+    },
+    {
+      title: 'Waar komen de oefeningen vandaan?',
+      text: 'Alle oefeningen komen van de KNVB. Op de spiekbrief staat bij elke oefening een link naar de pagina van de KNVB. De schetsen en de uitleg in de app zijn eigen werk.',
+    },
+    {
+      title: 'Wat onthoudt de app?',
+      text: 'Je instellingen en je laatste training blijven alleen op deze telefoon, niet online.',
+    },
+  ],
+
   // S1 settings
   roomTitle: 'Ruimte',
   roomHelp: 'De app kiest alleen oefeningen die hierin passen. Standaard 25 x 34 m.',

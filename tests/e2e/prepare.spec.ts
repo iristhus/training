@@ -718,3 +718,77 @@ test('B169: the addresses are #/training and #/geen-training; the old ones (befo
   }
   done(); // no console errors: the old addresses do not crash
 });
+
+test('B176: Android back on S2c closes only the dialog, as "Nee"; the start screen and the training stay', async ({
+  page,
+}) => {
+  await page.goto(appUrl());
+  await chooseAndPropose(page, 6);
+  const before = await blockIds(page);
+  // case 1: S2c opened after coming back from the training screen
+  await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
+  await page.getByRole('button', { name: '5', exact: true }).click();
+  await page.getByRole('button', { name: 'Maak training' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/$/); // still the start screen, not the training screen
+  await expect(page.getByRole('button', { name: '5', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await blockIds(page)).toEqual(before); // nothing replaced
+  // "Nee" still works and leaves no extra place in the history
+  await page.getByRole('button', { name: 'Maak training' }).click();
+  await page.getByRole('button', { name: 'Nee, houd mijn training' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/$/);
+  // "Ja" goes on as before
+  await page.getByRole('button', { name: 'Maak training' }).click();
+  await page.getByRole('button', { name: 'Ja, maak nieuwe training' }).click();
+  await expect(page).toHaveURL(/#\/training$/);
+  await page.goBack(); // back from the new training: the start screen, without the dialog
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('B176: S2c on the first page of a tab: Android back closes the dialog and does not leave the app', async ({
+  page,
+}) => {
+  await page.goto(appUrl());
+  await chooseAndPropose(page, 6);
+  const tab = await page.context().newPage(); // a new tab: the start screen is its first page
+  await tab.goto(appUrl());
+  await tab.getByRole('button', { name: '7', exact: true }).click();
+  await tab.getByRole('button', { name: 'Maak training' }).click();
+  await expect(tab.getByRole('dialog')).toBeVisible();
+  await tab.goBack();
+  await expect(tab.getByRole('dialog')).toHaveCount(0);
+  await expect(tab).toHaveURL(/#\/$/);
+});
+
+test('B176: Android back on "Nieuwe training maken?" in S3 closes the dialog; the training stays', async ({ page }) => {
+  await page.goto(appUrl());
+  await chooseAndPropose(page, 6);
+  const before = await blockIds(page);
+  await page.getByRole('button', { name: 'Nieuwe training' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/training$/);
+  expect(await blockIds(page)).toEqual(before);
+});
+
+test('B177: a chosen, not yet used number stays after the gear and the help; it is cleared once used', async ({
+  page,
+}) => {
+  await page.goto(appUrl());
+  await page.getByRole('button', { name: '7', exact: true }).click();
+  await page.getByRole('link', { name: 'Instellingen' }).click();
+  await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
+  await expect(page.getByRole('button', { name: '7', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Uitleg' }).click();
+  await page.goBack(); // Android back
+  await expect(page.getByRole('button', { name: '7', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Maak training' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Maak training' }).click();
+  await page.getByRole('link', { name: 'Terug naar startscherm' }).click();
+  await expect(page.getByRole('button', { name: 'Maak training' })).toBeDisabled(); // used: cleared
+});

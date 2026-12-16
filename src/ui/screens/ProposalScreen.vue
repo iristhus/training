@@ -9,6 +9,7 @@ import { totalSeconds } from '../../core/model/rules';
 import { findingsFor, matchSetup } from '../../core/check/check';
 import ChildCountPicker from '../components/ChildCountPicker.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
+import { useDialogHistory } from '../dialogHistory';
 import DurationStepper from '../components/DurationStepper.vue';
 import StorageNotice from '../components/StorageNotice.vue';
 import TimeBar from '../components/TimeBar.vue';
@@ -89,10 +90,21 @@ function changeBlocks(delta: 1 | -1) {
   firstTap();
   changeBlockCount(delta);
 }
+// B176: Android's back button closes "Nieuwe training maken?" as "Nee".
+const dialog = useDialogHistory(
+  () => confirming.value,
+  () => (confirming.value = false),
+);
+function keep() {
+  confirming.value = false;
+  dialog.close();
+}
 function renew() {
   confirming.value = false;
   if (!t.value) return;
-  if (!propose(t.value.childCount, t.value)) router.push('/geen-training');
+  if (propose(t.value.childCount, t.value))
+    dialog.close(); // stays on this screen
+  else router.push('/geen-training');
 }
 </script>
 
@@ -217,7 +229,7 @@ function renew() {
       :yes="T.confirmYes"
       :no="T.confirmNo"
       @yes="renew"
-      @no="confirming = false"
+      @no="keep"
     />
   </div>
 </template>

@@ -1,4 +1,5 @@
 // Step 2: the Dutch texts per code, compared with the examples in S4 (schermontwerpen v3).
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { check, warnings } from '../../src/core/check/check';
 import { DEFAULT_ROOM } from '../../src/core/model/rules';
@@ -105,5 +106,29 @@ describe('W-05 (B172): the 10-minute message is gone from every text', () => {
   it('no "blok ≤ 10" and no "Meer dan 10 min" in T or X', () => {
     const all = JSON.stringify([T, X], (_, v: unknown) => (typeof v === 'function' ? String(v) : v));
     expect(all).not.toMatch(/blok ≤ 10|Meer dan 10 min/);
+  });
+});
+
+describe('AC-62, B177: the help text is word for word the text of teksten-bouwfase.md §4', () => {
+  // The source lives outside the repository (docs/); in CI it is not there, then this check is skipped.
+  const path = new URL('../../../docs/02-ontwerp/teksten-bouwfase.md', import.meta.url);
+  const md = existsSync(path) ? readFileSync(path, 'utf8') : null;
+  it.skipIf(md === null)('seven topics, in order, title and text identical', () => {
+    const section = md!.slice(md!.indexOf('## 4. Uitleg'));
+    const quote = section
+      .split('\n')
+      .filter((l) => l.startsWith('> '))
+      .map((l) => l.slice(2));
+    const topics: { title: string; text: string }[] = [];
+    for (let i = 0; i < quote.length; i++) {
+      const m = /^\*\*(.+)\*\*$/.exec(quote[i]);
+      if (m && m[1] !== 'Zo werkt de app') topics.push({ title: m[1], text: quote[i + 1] });
+    }
+    expect(topics).toEqual(T.helpTopics);
+    expect(T.helpTitle).toBe('Zo werkt de app');
+  });
+  it('the help names no W-codes, no requirement numbers and no links (AC-63)', () => {
+    const all = JSON.stringify(T.helpTopics);
+    expect(all).not.toMatch(/\bW\d\b|\b(FR|AC|NFR|B)-?\d{2}\b|https?:|www\./);
   });
 });
